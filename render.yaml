@@ -1,0 +1,42 @@
+# Deploiement Render — un seul service web Node.
+#
+# Le serveur Express sert l'API ET l'interface construite : c'est pour cela
+# qu'un seul service suffit, sans Docker et sans hebergement statique separe.
+#
+# LA BASE DE DONNEES. Sans DATABASE_URL, l'application utilise PGlite, qui
+# ecrit dans un fichier. Le disque d'une offre gratuite Render est EPHEMERE :
+# le jeu de demonstration se reinstalle tout seul a chaque redemarrage. Pour
+# une demonstration c'est le comportement voulu — on repart toujours propre.
+# Pour un pilote reel, ajouter DATABASE_URL vers un PostgreSQL gere : le code
+# bascule sans modification (section 12 du cahier des charges).
+
+services:
+  - type: web
+    name: samasante
+    runtime: node
+    plan: free
+
+    # Francfort est la region disponible la plus proche du Senegal.
+    region: frankfurt
+
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+
+    # Render coupe un service gratuit apres quinze minutes sans visite. Ce
+    # chemin le reveille et sert aussi de controle de sante.
+    healthCheckPath: /api/health
+
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+
+      # Genere par Render, jamais ecrit ici : un secret dans un depot est un
+      # secret publie. Sans cette variable le code retombe sur une valeur par
+      # defaut, acceptable en local, inacceptable en ligne.
+      - key: JWT_SECRET
+        generateValue: true
+
+      # Le selecteur de structure reste actif : les cinq scenes de la
+      # demonstration ne dependent d'aucune connexion prealable.
+      - key: MODE_DEMO
+        value: "true"

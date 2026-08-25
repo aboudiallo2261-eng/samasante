@@ -1,0 +1,600 @@
+<title>Le téléphone d'Aïcha</title>
+<style>
+  :root {
+    --ground:      #FAFAF9;
+    --surface:     #FFFFFF;
+    --surface-2:   #F5F4F2;
+    --ink:         #1C1917;
+    --ink-2:       #44403C;
+    --ink-3:       #78716C;
+    --rule:        #E4E1DE;
+    --rule-strong: #D0CBC6;
+    --teal:        #0F6B5C;
+    --teal-tint:   #DCF0EA;
+    --red:         #B4232A;
+    --red-tint:    #FCF0F0;
+    --amber:       #A8620A;
+    --amber-tint:  #FBF3E4;
+    --shadow: 0 1px 2px rgba(28,25,23,.05), 0 1px 3px rgba(28,25,23,.04);
+    --shadow-obj: 0 12px 28px rgba(28,25,23,.16), 0 4px 8px rgba(28,25,23,.10);
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #141311;
+      --surface:     #1C1B19;
+      --surface-2:   #232120;
+      --ink:         #F2F0ED;
+      --ink-2:       #C9C4BE;
+      --ink-3:       #928C85;
+      --rule:        #332F2C;
+      --rule-strong: #474240;
+      --teal:        #3DBFA3;
+      --teal-tint:   #0D3830;
+      --red:         #E8737A;
+      --red-tint:    #38201F;
+      --amber:       #DFA24E;
+      --amber-tint:  #362913;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 1px 3px rgba(0,0,0,.3);
+      --shadow-obj: 0 12px 28px rgba(0,0,0,.55), 0 4px 8px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:      #141311;
+    --surface:     #1C1B19;
+    --surface-2:   #232120;
+    --ink:         #F2F0ED;
+    --ink-2:       #C9C4BE;
+    --ink-3:       #928C85;
+    --rule:        #332F2C;
+    --rule-strong: #474240;
+    --teal:        #3DBFA3;
+    --teal-tint:   #0D3830;
+    --red:         #E8737A;
+    --red-tint:    #38201F;
+    --amber:       #DFA24E;
+    --amber-tint:  #362913;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 1px 3px rgba(0,0,0,.3);
+    --shadow-obj: 0 12px 28px rgba(0,0,0,.55), 0 4px 8px rgba(0,0,0,.4);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.65;
+    margin: 0;
+    padding: 0 24px 96px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1000px; margin: 0 auto; }
+  .prose { max-width: 66ch; }
+
+  h1, h2, h3 { margin: 0; line-height: 1.2; font-weight: 650; letter-spacing: -.015em; text-wrap: balance; }
+  h1 { font-size: 42px; letter-spacing: -.03em; }
+  h2 { font-size: 27px; }
+  h3 { font-size: 18px; }
+  p { margin: 0; }
+
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; font-weight: 600;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3);
+  }
+
+  code {
+    font-family: var(--mono); font-size: .88em;
+    background: var(--surface-2); border: 1px solid var(--rule);
+    border-radius: 4px; padding: .1em .38em; color: var(--ink-2);
+  }
+
+  header.masthead {
+    display: flex; flex-direction: column; gap: 20px;
+    padding: 56px 0 36px; border-bottom: 3px solid var(--teal);
+  }
+  header.masthead .lede { font-size: 20px; color: var(--ink-2); max-width: 62ch; }
+
+  section.bloc { display: flex; flex-direction: column; gap: 26px; padding-top: 60px; }
+  section.bloc > .tete { display: flex; flex-direction: column; gap: 8px; }
+
+  .vitrine {
+    display: flex; flex-wrap: wrap; gap: 28px; justify-content: center;
+    padding: 34px 20px; border-radius: 12px;
+    background: var(--surface-2); border: 1px solid var(--rule);
+  }
+  .piece { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .piece .etiquette {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3);
+  }
+
+  .callout {
+    border-left: 3px solid var(--teal); background: var(--teal-tint);
+    border-radius: 0 8px 8px 0; padding: 18px 20px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .callout.warn { border-left-color: var(--amber); background: var(--amber-tint); }
+  .callout .label {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--teal);
+  }
+  .callout.warn .label { color: var(--amber); }
+
+  ul.list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  ul.list > li { position: relative; padding-left: 20px; }
+  ul.list > li::before {
+    content: ""; position: absolute; left: 3px; top: .62em;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--teal);
+  }
+  ul.list.contre > li::before { background: var(--red); }
+
+  .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+  .fiche {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
+    padding: 20px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .fiche h3 { font-size: 16px; }
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th {
+    font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-3); background: var(--surface-2); white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+
+  /* ============ Combiné à touches ============ */
+  .combine {
+    width: 276px; background: linear-gradient(#2A2724, #1A1815);
+    border: 1px solid #4A443E; border-radius: 20px 20px 26px 26px;
+    padding: 12px 11px 14px; box-shadow: var(--shadow-obj);
+  }
+  .combine .ecouteur {
+    width: 54px; height: 5px; margin: 2px auto 9px;
+    border-radius: 99px; background: #0E0D0C;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .combine .lcd {
+    background: #0B0B0A; border: 1px solid #444039; border-radius: 5px;
+    height: 214px; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .combine .softrow {
+    display: flex; justify-content: space-between; padding: 6px 4px 8px;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em;
+    text-transform: uppercase; color: #B9B3A8;
+  }
+  .combine .navrow {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 2px 9px;
+  }
+  .combine .appel, .combine .fin {
+    width: 46px; height: 30px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: #fff;
+  }
+  .combine .appel { background: #16794F; border: 1px solid #1E9A66; }
+  .combine .fin   { background: #A32027; border: 1px solid #C42E36; }
+  .combine .dpad {
+    width: 62px; height: 62px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, #4E4841, #322E29);
+    border: 1px solid #5C554D;
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .combine .dpad .ok {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: #211E1B; border: 1px solid #5C554D;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 10px; color: #C9C3B8; letter-spacing: .04em;
+  }
+  .combine .dpad i {
+    position: absolute; font-style: normal; font-size: 9.5px; color: #9A9287; line-height: 1;
+  }
+  .combine .dpad i.h { top: 5px; } .combine .dpad i.b { bottom: 5px; }
+  .combine .dpad i.g { left: 6px; } .combine .dpad i.d { right: 6px; }
+
+  .combine .clavier { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .combine .touche {
+    height: 30px; border-radius: 7px;
+    background: linear-gradient(#454039, #2E2A25);
+    border: 1px solid #5A534B;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+  }
+  .combine .touche b { font-family: var(--mono); font-size: 13px; font-weight: 600; color: #F2EEE6; }
+  .combine .touche s { font-family: var(--mono); font-size: 9px; letter-spacing: .06em; color: #948C81; text-decoration: none; margin-top: 1px; }
+
+  /* ============ Smartphone ============ */
+  .smart {
+    width: 276px; background: #0A0A0A; border: 2px solid #3A3733;
+    border-radius: 30px; padding: 6px; box-shadow: var(--shadow-obj);
+  }
+  .smart .ecran {
+    border-radius: 24px; overflow: hidden; height: 486px;
+    display: flex; flex-direction: column; position: relative;
+  }
+  .smart .barre {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 14px 4px; font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+  }
+  .smart .poincon {
+    position: absolute; top: 7px; left: 50%; transform: translateX(-50%);
+    width: 8px; height: 8px; border-radius: 50%; background: #000; z-index: 3;
+  }
+  .smart .accueil-indic {
+    height: 4px; width: 84px; border-radius: 99px; background: rgba(0,0,0,.35);
+    margin: 0 auto 7px;
+  }
+
+  /* Écrans LCD partagés */
+  .lcd-corps { flex: 1; padding: 7px 8px; overflow: hidden; }
+  .lcd-etat {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 3px 7px; border-bottom: 1px solid rgba(255,255,255,.14);
+    font-family: var(--mono); font-size: 10px; color: #CFC9BE;
+  }
+  .lcd-menu { display: flex; flex-direction: column; gap: 4px; }
+  .lcd-menu li {
+    list-style: none; font-family: var(--mono); font-size: 11px; color: #EDE7D9;
+    display: flex; justify-content: space-between; align-items: center; padding: 2px 3px;
+  }
+  .lcd-menu li.actif { background: #14856F; border-radius: 3px; color: #fff; }
+  .lcd-menu li em { font-style: normal; color: #7FC9B5; }
+  .lcd-menu li b {
+    background: #7FC9B5; color: #06332C; border-radius: 99px;
+    font-size: 10px; padding: 0 5px; font-weight: 700;
+  }
+  pre.lcd-texte {
+    margin: 0; white-space: pre-wrap; font-family: var(--mono);
+    font-size: 12px; line-height: 1.55; color: #EDE7D9;
+  }
+  .lcd-pied {
+    font-family: var(--mono); font-size: 11.5px; color: #EDE7D9;
+    display: flex; justify-content: space-between; align-items: baseline; padding: 0 3px;
+  }
+  .lcd-pied em { font-style: normal; color: #7FC9B5; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+
+  .notif-combine {
+    position: absolute; inset: 0 0 auto 0; background: #0F6B5C;
+    border-bottom: 1px solid #3DA890; padding: 7px 9px;
+    display: flex; flex-direction: column; gap: 2px; z-index: 2;
+  }
+  .notif-combine span {
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    letter-spacing: .1em; text-transform: uppercase; color: #B5E0D4;
+  }
+  .notif-combine p { font-family: var(--mono); font-size: 11.5px; line-height: 1.45; color: #fff; }
+  .notif-combine p b { font-size: 13px; color: #DCF0EA; }
+
+  .relatif { position: relative; }
+
+  @media (max-width: 700px) {
+    body { font-size: 16px; padding: 0 18px 72px; }
+    h1 { font-size: 32px; }
+    h2 { font-size: 23px; }
+    .vitrine { gap: 22px; padding: 24px 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+
+<div class="wrap">
+
+<header class="masthead">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div class="eyebrow">Maquettes · SamaSanté · 22 août 2026</div>
+    <h1>Le téléphone d'Aïcha</h1>
+    <p class="lede">Deux façades pour le même simulateur. Le contenu des écrans est identique, la logique aussi — seule change la machine qu'on donne à voir au jury. Trois états chacune : l'accueil, la session USSD de la scène 2, et l'arrivée du code de la scène 4.</p>
+  </div>
+</header>
+
+<!-- ===================== VERSION A ===================== -->
+<section class="bloc">
+  <div class="tete">
+    <div class="eyebrow">Version A</div>
+    <h2>Téléphone à touches</h2>
+    <p class="prose" style="color:var(--ink-2)">Le combiné à quelques milliers de francs qu'on trouve dans tout le Sénégal. Grille d'écouteur, pavé de navigation, touches verte et rouge distinctes des chiffres.</p>
+  </div>
+
+  <div class="vitrine">
+
+    <!-- A1 — Accueil -->
+    <div class="piece">
+      <div class="combine">
+        <div class="ecouteur"></div>
+        <div class="lcd">
+          <div class="lcd-etat">
+            <span>▁▃▅ 2G</span><span>17:42</span><span>▮▮▯</span>
+          </div>
+          <div class="lcd-corps">
+            <ul class="lcd-menu">
+              <li class="actif"><span><em>1.</em> Messages</span><b>2</b></li>
+              <li><span><em>2.</em> Appels</span></li>
+            </ul>
+            <p style="margin-top:14px;font-family:var(--mono);font-size: 10.5px;color:#8F887D;line-height:1.5">Composez *384#<br>pour SamaSante</p>
+          </div>
+        </div>
+        <div class="softrow"><span>Menu</span><span>Noms</span></div>
+        <div class="navrow">
+          <div class="appel">✆</div>
+          <div class="dpad"><i class="h">▲</i><i class="b">▼</i><i class="g">◀</i><i class="d">▶</i><div class="ok">OK</div></div>
+          <div class="fin">✆</div>
+        </div>
+        <div class="clavier">
+          <div class="touche"><b>1</b><s>&nbsp;</s></div>
+          <div class="touche"><b>2</b><s>ABC</s></div>
+          <div class="touche"><b>3</b><s>DEF</s></div>
+          <div class="touche"><b>4</b><s>GHI</s></div>
+          <div class="touche"><b>5</b><s>JKL</s></div>
+          <div class="touche"><b>6</b><s>MNO</s></div>
+          <div class="touche"><b>7</b><s>PQRS</s></div>
+          <div class="touche"><b>8</b><s>TUV</s></div>
+          <div class="touche"><b>9</b><s>WXYZ</s></div>
+          <div class="touche"><b>*</b><s>+</s></div>
+          <div class="touche"><b>0</b><s>␣</s></div>
+          <div class="touche"><b>#</b><s>&nbsp;</s></div>
+        </div>
+      </div>
+      <span class="etiquette">Accueil</span>
+    </div>
+
+    <!-- A2 — USSD -->
+    <div class="piece">
+      <div class="combine">
+        <div class="ecouteur"></div>
+        <div class="lcd">
+          <div class="lcd-etat"><span>▁▃▅ 2G</span><span>17:43</span><span>▮▮▯</span></div>
+          <div class="lcd-corps" style="display:flex;flex-direction:column;justify-content:space-between">
+<pre class="lcd-texte">SamaSante
+1. Mon prochain RDV
+2. Ma grossesse
+3. Vaccins enfant
+4. Mon code patient</pre>
+            <div class="lcd-pied"><span>1_</span><em>session</em></div>
+          </div>
+        </div>
+        <div class="softrow"><span>Envoyer</span><span>Retour</span></div>
+        <div class="navrow">
+          <div class="appel">✆</div>
+          <div class="dpad"><i class="h">▲</i><i class="b">▼</i><i class="g">◀</i><i class="d">▶</i><div class="ok">OK</div></div>
+          <div class="fin">✆</div>
+        </div>
+        <div class="clavier">
+          <div class="touche"><b>1</b><s>&nbsp;</s></div>
+          <div class="touche"><b>2</b><s>ABC</s></div>
+          <div class="touche"><b>3</b><s>DEF</s></div>
+          <div class="touche"><b>4</b><s>GHI</s></div>
+          <div class="touche"><b>5</b><s>JKL</s></div>
+          <div class="touche"><b>6</b><s>MNO</s></div>
+          <div class="touche"><b>7</b><s>PQRS</s></div>
+          <div class="touche"><b>8</b><s>TUV</s></div>
+          <div class="touche"><b>9</b><s>WXYZ</s></div>
+          <div class="touche"><b>*</b><s>+</s></div>
+          <div class="touche"><b>0</b><s>␣</s></div>
+          <div class="touche"><b>#</b><s>&nbsp;</s></div>
+        </div>
+      </div>
+      <span class="etiquette">Session USSD · scène 2</span>
+    </div>
+
+    <!-- A3 — Notification OTP -->
+    <div class="piece">
+      <div class="combine">
+        <div class="ecouteur"></div>
+        <div class="lcd relatif">
+          <div class="lcd-etat"><span>▁▃▅ 2G</span><span>17:44</span><span>▮▮▯</span></div>
+          <div class="notif-combine">
+            <span>Nouveau message · SamaSante</span>
+            <p>SamaSante: code <b>3875</b>. CS Mbour demande a consulter votre dossier.</p>
+          </div>
+          <div class="lcd-corps" style="opacity:.35">
+            <ul class="lcd-menu">
+              <li class="actif"><span><em>1.</em> Messages</span><b>3</b></li>
+              <li><span><em>2.</em> Appels</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="softrow"><span>Lire</span><span>Ignorer</span></div>
+        <div class="navrow">
+          <div class="appel">✆</div>
+          <div class="dpad"><i class="h">▲</i><i class="b">▼</i><i class="g">◀</i><i class="d">▶</i><div class="ok">OK</div></div>
+          <div class="fin">✆</div>
+        </div>
+        <div class="clavier">
+          <div class="touche"><b>1</b><s>&nbsp;</s></div>
+          <div class="touche"><b>2</b><s>ABC</s></div>
+          <div class="touche"><b>3</b><s>DEF</s></div>
+          <div class="touche"><b>4</b><s>GHI</s></div>
+          <div class="touche"><b>5</b><s>JKL</s></div>
+          <div class="touche"><b>6</b><s>MNO</s></div>
+          <div class="touche"><b>7</b><s>PQRS</s></div>
+          <div class="touche"><b>8</b><s>TUV</s></div>
+          <div class="touche"><b>9</b><s>WXYZ</s></div>
+          <div class="touche"><b>*</b><s>+</s></div>
+          <div class="touche"><b>0</b><s>␣</s></div>
+          <div class="touche"><b>#</b><s>&nbsp;</s></div>
+        </div>
+      </div>
+      <span class="etiquette">Code reçu · scène 4</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===================== VERSION B ===================== -->
+<section class="bloc">
+  <div class="tete">
+    <div class="eyebrow">Version B</div>
+    <h2>Smartphone</h2>
+    <p class="prose" style="color:var(--ink-2)">Écran plein, bezels fins, applications. L'USSD y existe aussi : il s'ouvre en fenêtre par-dessus le composeur, exactement comme sur Android.</p>
+  </div>
+
+  <div class="vitrine">
+
+    <!-- B1 — Accueil -->
+    <div class="piece">
+      <div class="smart">
+        <div class="poincon"></div>
+        <div class="ecran" style="background:linear-gradient(160deg,#123B33,#0B2620)">
+          <div class="barre" style="color:#EAF3F0"><span>17:42</span><span>▁▃▅ ◔ ▮▮▯</span></div>
+          <div style="flex:1;padding:22px 18px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px;align-content:start">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+              <div style="width:42px;height:42px;border-radius:12px;background:#1E9A66;display:flex;align-items:center;justify-content:center;font-size:19px;position:relative">✉<span style="position:absolute;top:-4px;right:-4px;background:#B4232A;color:#fff;border-radius:99px;font-family:var(--mono);font-size: 10.5px;font-weight:700;padding:0 5px">2</span></div>
+              <span style="font-size: 10.5px;color:#DCE9E5">Messages</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+              <div style="width:42px;height:42px;border-radius:12px;background:#2E7D6A;display:flex;align-items:center;justify-content:center;font-size:19px">✆</div>
+              <span style="font-size: 10.5px;color:#DCE9E5">Téléphone</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+              <div style="width:42px;height:42px;border-radius:12px;background:#3A6D8C;display:flex;align-items:center;justify-content:center;font-size:19px">☷</div>
+              <span style="font-size: 10.5px;color:#DCE9E5">Contacts</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+              <div style="width:42px;height:42px;border-radius:12px;background:#7A5C36;display:flex;align-items:center;justify-content:center;font-size:19px">☼</div>
+              <span style="font-size: 10.5px;color:#DCE9E5">Photos</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+              <div style="width:42px;height:42px;border-radius:12px;background:#5B4B7A;display:flex;align-items:center;justify-content:center;font-size:19px">♫</div>
+              <span style="font-size: 10.5px;color:#DCE9E5">Musique</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+              <div style="width:42px;height:42px;border-radius:12px;background:#3F4A52;display:flex;align-items:center;justify-content:center;font-size:19px">⚙</div>
+              <span style="font-size: 10.5px;color:#DCE9E5">Réglages</span>
+            </div>
+          </div>
+          <div class="accueil-indic" style="background:rgba(255,255,255,.4)"></div>
+        </div>
+      </div>
+      <span class="etiquette">Accueil</span>
+    </div>
+
+    <!-- B2 — USSD -->
+    <div class="piece">
+      <div class="smart">
+        <div class="poincon"></div>
+        <div class="ecran" style="background:#141311">
+          <div class="barre" style="color:#EDE7D9"><span>17:43</span><span>▁▃▅ ◔ ▮▮▯</span></div>
+          <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:16px">
+            <div style="width:100%;background:#211F1D;border-radius:14px;padding:16px 15px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 20px rgba(0,0,0,.5)">
+              <span style="font-family:var(--mono);font-size: 10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8F887D">*384#</span>
+<pre style="margin:0;white-space:pre-wrap;font-family:var(--sans);font-size:12px;line-height:1.6;color:#F2F0ED">SamaSante
+1. Mon prochain RDV
+2. Ma grossesse
+3. Vaccins enfant
+4. Mon code patient</pre>
+              <div style="border-bottom:1px solid #3A3733;padding-bottom:5px"><span style="font-family:var(--mono);font-size:12px;color:#3DBFA3">1</span></div>
+              <div style="display:flex;justify-content:flex-end;gap:14px">
+                <span style="font-family:var(--sans);font-size:11px;font-weight:600;color:#8F887D">ANNULER</span>
+                <span style="font-family:var(--sans);font-size:11px;font-weight:600;color:#3DBFA3">ENVOYER</span>
+              </div>
+            </div>
+          </div>
+          <div class="accueil-indic" style="background:rgba(255,255,255,.3)"></div>
+        </div>
+      </div>
+      <span class="etiquette">Session USSD · scène 2</span>
+    </div>
+
+    <!-- B3 — Notification OTP -->
+    <div class="piece">
+      <div class="smart">
+        <div class="poincon"></div>
+        <div class="ecran" style="background:linear-gradient(160deg,#123B33,#0B2620)">
+          <div class="barre" style="color:#EAF3F0"><span>17:44</span><span>▁▃▅ ◔ ▮▮▯</span></div>
+          <div style="padding:6px 10px 0">
+            <div style="background:rgba(250,250,249,.96);border-radius:14px;padding:10px 11px;display:flex;flex-direction:column;gap:3px;box-shadow:0 6px 16px rgba(0,0,0,.35)">
+              <span style="font-family:var(--mono);font-size: 10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0F6B5C">SamaSanté · maintenant</span>
+              <p style="font-family:var(--sans);font-size:11px;line-height:1.45;color:#1C1917">SamaSante: code <b style="font-size:14px">3875</b>. CS Mbour demande a consulter votre dossier.</p>
+            </div>
+          </div>
+          <div style="flex:1;padding:22px 18px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px;align-content:start;opacity:.4">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+              <div style="width:42px;height:42px;border-radius:12px;background:#1E9A66;display:flex;align-items:center;justify-content:center;font-size:19px">✉</div>
+              <span style="font-size: 10.5px;color:#DCE9E5">Messages</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+              <div style="width:42px;height:42px;border-radius:12px;background:#2E7D6A;display:flex;align-items:center;justify-content:center;font-size:19px">✆</div>
+              <span style="font-size: 10.5px;color:#DCE9E5">Téléphone</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+              <div style="width:42px;height:42px;border-radius:12px;background:#3A6D8C;display:flex;align-items:center;justify-content:center;font-size:19px">☷</div>
+              <span style="font-size: 10.5px;color:#DCE9E5">Contacts</span>
+            </div>
+          </div>
+          <div class="accueil-indic" style="background:rgba(255,255,255,.4)"></div>
+        </div>
+      </div>
+      <span class="etiquette">Code reçu · scène 4</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===================== COMPARAISON ===================== -->
+<section class="bloc">
+  <div class="tete">
+    <div class="eyebrow">Ce que chacune coûte et rapporte</div>
+    <h2>La comparaison honnête</h2>
+  </div>
+
+  <div class="duo">
+    <div class="fiche">
+      <h3>Version A · téléphone à touches</h3>
+      <ul class="list">
+        <li>Plaide pour le principe P4 : le smartphone est un confort, jamais une condition</li>
+        <li>Un jury sénégalais reconnaît le combiné qu'il voit tous les jours</li>
+        <li>Rend l'USSD évident — c'est le canal natif de cet objet</li>
+        <li>Aucune équipe concurrente n'aura ça</li>
+      </ul>
+      <ul class="list contre">
+        <li>Écran plus petit : le texte du SMS est moins confortable à lire de loin</li>
+        <li>Demande plus de dessin pour ne pas ressembler à une calculatrice</li>
+      </ul>
+    </div>
+
+    <div class="fiche">
+      <h3>Version B · smartphone</h3>
+      <ul class="list">
+        <li>Se lit instantanément comme un téléphone, aucun effort de reconnaissance</li>
+        <li>Grand écran : le SMS et le code se lisent de loin sans difficulté</li>
+        <li>Familier pour un jury urbain</li>
+      </ul>
+      <ul class="list contre">
+        <li><strong>Contredit l'argument central du projet.</strong> Le jury demandera si le système exige un smartphone</li>
+        <li>Rend l'USSD incongru : pourquoi un code court sur un appareil qui a Internet ?</li>
+        <li>Ressemble à ce que toutes les autres équipes montreront</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Critère</th><th>Version A</th><th>Version B</th></tr></thead>
+      <tbody>
+        <tr><td>Reconnu comme un téléphone au premier coup d'œil</td><td>Oui, avec le pavé et les touches d'appel</td><td>Immédiatement</td></tr>
+        <tr><td>Lisibilité du SMS à cinq mètres</td><td>Correcte</td><td>Meilleure</td></tr>
+        <tr><td>Cohérence avec le principe P4</td><td>Renforce l'argument</td><td>Le contredit</td></tr>
+        <tr><td>Crédibilité du canal USSD</td><td>Évidente</td><td>Discutable</td></tr>
+        <tr><td>Différenciation face aux concurrents</td><td>Forte</td><td>Nulle</td></tr>
+        <tr><td>Travail restant</td><td>Refonte de la façade, une demi-journée</td><td>Écrans à redessiner, une demi-journée</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <div class="label">Ma recommandation</div>
+    <p>La version A, redessinée comme ci-dessus. Votre critique portait sur l'exécution, pas sur le choix — et le pavé de navigation avec les touches verte et rouge suffit à écarter la calculatrice. Le seul avantage réel de la version B est la taille du texte, et il se rattrape en agrandissant l'écran du combiné plutôt qu'en changeant d'appareil.</p>
+  </div>
+
+  <div class="callout warn">
+    <div class="label">Si vous préférez malgré tout la version B</div>
+    <p>Alors il faut assumer et préparer la réponse : « le suivi fonctionne sur n'importe quel téléphone, celui-ci est un smartphone parce que c'est ce que nous avions sous la main pour la démonstration. » C'est défendable, mais vous dépensez une phrase de votre pitch à réparer une impression que la version A n'aurait jamais créée.</p>
+  </div>
+</section>
+
+</div>

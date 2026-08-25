@@ -1,0 +1,407 @@
+<title>Du prototype au produit</title>
+<style>
+  :root {
+    --ground:      #FAFAF9;
+    --surface:     #FFFFFF;
+    --surface-2:   #F5F4F2;
+    --ink:         #1C1917;
+    --ink-2:       #44403C;
+    --ink-3:       #78716C;
+    --rule:        #E4E1DE;
+    --teal:        #0F6B5C;
+    --teal-tint:   #DCF0EA;
+    --violet:      #6D3FD4;
+    --violet-tint: #F1ECFD;
+    --red:         #B4232A;
+    --red-tint:    #FCF0F0;
+    --amber:       #A8620A;
+    --amber-tint:  #FBF3E4;
+    --shadow: 0 1px 2px rgba(28,25,23,.05), 0 1px 3px rgba(28,25,23,.04);
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #141311; --surface: #1C1B19; --surface-2: #232120;
+      --ink: #F2F0ED; --ink-2: #C9C4BE; --ink-3: #928C85; --rule: #332F2C;
+      --teal: #3DBFA3; --teal-tint: #0D3830;
+      --violet: #A98BEE; --violet-tint: #241748;
+      --red: #E8737A; --red-tint: #38201F;
+      --amber: #DFA24E; --amber-tint: #362913;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 1px 3px rgba(0,0,0,.3);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #141311; --surface: #1C1B19; --surface-2: #232120;
+    --ink: #F2F0ED; --ink-2: #C9C4BE; --ink-3: #928C85; --rule: #332F2C;
+    --teal: #3DBFA3; --teal-tint: #0D3830;
+    --violet: #A98BEE; --violet-tint: #241748;
+    --red: #E8737A; --red-tint: #38201F;
+    --amber: #DFA24E; --amber-tint: #362913;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 1px 3px rgba(0,0,0,.3);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--ground); color: var(--ink); font-family: var(--sans);
+    font-size: 17px; line-height: 1.65; margin: 0; padding: 0 24px 96px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 940px; margin: 0 auto; }
+  .prose { max-width: 66ch; }
+
+  h1, h2, h3 { margin: 0; line-height: 1.2; font-weight: 650; letter-spacing: -.015em; text-wrap: balance; }
+  h1 { font-size: 42px; letter-spacing: -.03em; }
+  h2 { font-size: 27px; }
+  h3 { font-size: 19px; }
+  p { margin: 0; }
+
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; font-weight: 600;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3);
+  }
+  code {
+    font-family: var(--mono); font-size: .87em; background: var(--surface-2);
+    border: 1px solid var(--rule); border-radius: 4px; padding: .1em .38em; color: var(--ink-2);
+  }
+
+  header.masthead {
+    display: flex; flex-direction: column; gap: 18px;
+    padding: 56px 0 34px; border-bottom: 3px solid var(--teal);
+  }
+  header.masthead .lede { font-size: 20px; color: var(--ink-2); max-width: 62ch; }
+
+  section.bloc { display: flex; flex-direction: column; gap: 22px; padding-top: 58px; }
+  section.bloc > .tete { display: flex; flex-direction: column; gap: 8px; }
+
+  .compteurs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
+  .compteur {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
+    padding: 16px 18px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .compteur .n { font-size: 34px; font-weight: 650; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .compteur .lbl { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
+  .compteur.ok .n { color: var(--teal); }
+  .compteur.non .n { color: var(--ink-3); }
+
+  .prio { display: flex; flex-direction: column; gap: 12px; }
+  .prio-ligne { display: grid; grid-template-columns: 190px 1fr 82px; gap: 14px; align-items: center; }
+  .prio-ligne .nom { font-size: 15px; }
+  .prio-ligne .nom b { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); font-weight: 600; }
+  .barre { height: 12px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--rule); overflow: hidden; display: flex; }
+  .barre i { display: block; height: 100%; }
+  .barre .f { background: var(--teal); }
+  .prio-ligne .chiffre { font-family: var(--mono); font-size: 13px; color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; }
+
+  .callout {
+    border-left: 3px solid var(--teal); background: var(--teal-tint);
+    border-radius: 0 8px 8px 0; padding: 18px 20px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .callout.warn { border-left-color: var(--amber); background: var(--amber-tint); }
+  .callout.crit { border-left-color: var(--red); background: var(--red-tint); }
+  .callout.reco { border-left-color: var(--violet); background: var(--violet-tint); }
+  .callout .label {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--teal);
+  }
+  .callout.warn .label { color: var(--amber); }
+  .callout.crit .label { color: var(--red); }
+  .callout.reco .label { color: var(--violet); }
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; min-width: 560px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th {
+    font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-3); background: var(--surface-2); white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.ref { font-family: var(--mono); font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+
+  .etapes { display: flex; flex-direction: column; gap: 2px; }
+  .etape { display: grid; grid-template-columns: 74px 1fr; gap: 20px; padding: 22px 0; border-top: 1px solid var(--rule); }
+  .etape:first-child { border-top: 0; }
+  .etape .marque { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .etape .lettre {
+    width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    background: var(--surface-2); color: var(--teal); border: 1px solid var(--teal);
+    font-weight: 650; font-size: 18px;
+  }
+  .etape .duree { font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: .04em; }
+  .etape .corps { display: flex; flex-direction: column; gap: 10px; }
+  .etape .corps > h3::after {
+    content: "livré"; margin-left: 10px; vertical-align: middle;
+    font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--teal);
+    background: var(--teal-tint); border-radius: 99px; padding: 3px 9px;
+  }
+  .etape .refs { display: flex; flex-wrap: wrap; gap: 5px; }
+  .etape .refs span {
+    font-family: var(--mono); font-size: 11px; padding: 2px 7px; border-radius: 99px;
+    background: var(--surface-2); border: 1px solid var(--rule); color: var(--ink-2);
+  }
+  .trouve {
+    font-size: 14px; color: var(--ink-2); border-left: 2px solid var(--red); padding-left: 12px;
+  }
+  .trouve b { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--red); display: block; }
+
+  ul.list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  ul.list > li { position: relative; padding-left: 19px; font-size: 15px; }
+  ul.list > li::before {
+    content: ""; position: absolute; left: 3px; top: .6em;
+    width: 5px; height: 5px; border-radius: 50%; background: var(--teal);
+  }
+
+  @media (max-width: 700px) {
+    body { font-size: 16px; padding: 0 18px 72px; }
+    h1 { font-size: 32px; } h2 { font-size: 23px; }
+    .prio-ligne { grid-template-columns: 1fr; gap: 6px; }
+    .prio-ligne .chiffre { text-align: left; }
+    .etape { grid-template-columns: 1fr; gap: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+</style>
+
+<div class="wrap">
+
+<header class="masthead">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div class="eyebrow">SamaSanté · état au 24 août 2026</div>
+    <h1>Du prototype au produit</h1>
+    <p class="lede">Les huit étapes sont livrées. Sur les 38 fonctionnalités du cahier des charges, 37 sont construites — la dernière a été écartée volontairement. Ce qui bloque désormais n'est plus du code : trois dépendances extérieures et une démonstration à répéter.</p>
+  </div>
+</header>
+
+<!-- ===================== ÉTAT ===================== -->
+<section class="bloc">
+  <div class="tete">
+    <div class="eyebrow">L'inventaire</div>
+    <h2>37 fonctionnalités sur 38</h2>
+    <p class="prose" style="color:var(--ink-2)">Les treize P0 font exister la démonstration ; les quinze P1 la renforcent ; les P2 étaient des perspectives. Toutes sont là sauf une, et cette exception est un choix.</p>
+  </div>
+
+  <div class="compteurs">
+    <div class="compteur ok"><span class="n">37</span><span class="lbl">construites</span></div>
+    <div class="compteur non"><span class="n">1</span><span class="lbl">écartée</span></div>
+    <div class="compteur ok"><span class="n">15</span><span class="lbl">tables</span></div>
+    <div class="compteur ok"><span class="n">48</span><span class="lbl">routes API</span></div>
+    <div class="compteur ok"><span class="n">90</span><span class="lbl">tests</span></div>
+  </div>
+
+  <div class="prio">
+    <div class="prio-ligne">
+      <span class="nom"><b>P0</b>Indispensable à la démonstration</span>
+      <span class="barre"><i class="f" style="width:100%"></i></span>
+      <span class="chiffre">13 / 13</span>
+    </div>
+    <div class="prio-ligne">
+      <span class="nom"><b>P1</b>Renforce la démonstration</span>
+      <span class="barre"><i class="f" style="width:100%"></i></span>
+      <span class="chiffre">15 / 15</span>
+    </div>
+    <div class="prio-ligne">
+      <span class="nom"><b>P2</b>Perspective d'évolution</span>
+      <span class="barre"><i class="f" style="width:90%"></i></span>
+      <span class="chiffre">9 / 10</span>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="label">Ce que cela signifie</div>
+    <p>Les cinq scènes de la démonstration reposent uniquement sur des P0, et n'ont pas bougé : après chacune des huit étapes, le parcours complet a été rejoué et vérifié. Le prototype est passé de 11 tables et 20 routes à <strong>15 tables, 48 routes et 90 tests</strong>, sans qu'aucune scène ne casse.</p>
+  </div>
+</section>
+
+<!-- ===================== L'EXCEPTION ===================== -->
+<section class="bloc">
+  <div class="tete">
+    <div class="eyebrow">La seule non construite</div>
+    <h2>F-28 — l'application patiente</h2>
+  </div>
+
+  <div class="callout reco">
+    <div class="label">Écartée volontairement, pas oubliée</div>
+    <p>« Application mobile PWA avec grossesse semaine par semaine », priorité P2. Toutes les équipes concurrentes montreront une belle application smartphone — et si vous en montrez une aussi, votre écran USSD cesse d'être <em>l'argument</em> pour devenir <em>la version dégradée</em>. Ce qui vous distingue est précisément ce que vous ne montrez pas : le suivi fonctionne sur un téléphone à touches partagé, sans Internet et sans données mobiles.</p>
+    <p>La réponse au jury tient en quinze secondes : <em>c'est la même application web avec un rôle patiente ; elle ne change rien au système, parce que le canal n'est pas le dossier. Nous l'avons laissée de côté pour démontrer le cas difficile.</em> Sa place est à l'horizon 2, avec des utilisatrices réelles.</p>
+  </div>
+</section>
+
+<!-- ===================== LES HUIT ÉTAPES ===================== -->
+<section class="bloc">
+  <div class="tete">
+    <div class="eyebrow">Ce qui a été construit</div>
+    <h2>Les huit étapes</h2>
+    <p class="prose" style="color:var(--ink-2)">Chaque étape a été vérifiée par des tests automatiques et par un passage dans le navigateur. Les défauts marqués en rouge ont été trouvés <strong>en testant</strong>, jamais en relisant le code — c'est la leçon la plus utile de ce travail.</p>
+  </div>
+
+  <div class="etapes">
+
+    <div class="etape">
+      <div class="marque"><span class="lettre">A</span><span class="duree">23 août</span></div>
+      <div class="corps">
+        <h3>Les fondations</h3>
+        <p>Modèle complété : <code>children</code>, <code>vaccine_rules</code>, <code>ussd_sessions</code>, l'enrichissement de <code>messages</code> en notifications, et une trentaine de colonnes. Puis l'authentification réelle — bcrypt coût 12, JWT de huit heures — et la gestion des comptes par le responsable de structure.</p>
+        <div class="refs"><span>F-01</span><span>F-19</span><span>§7</span><span>§13.5</span></div>
+        <div class="trouve"><b>Le point qui décide de tout</b>Le jeton écrase le <code>clinic_id</code> envoyé par le client. Vérifié : une sage-femme de Ndiaganiao qui demande à agir au nom de CS Mbour se voit imposer Ndiaganiao, et le journal trace la vraie structure. Sans cela, l'authentification serait décorative.</div>
+      </div>
+    </div>
+
+    <div class="etape">
+      <div class="marque"><span class="lettre">B</span><span class="duree">23 août</span></div>
+      <div class="corps">
+        <h3>Le carnet augmenté</h3>
+        <p>Charge de 290 octets signée Ed25519, carnet imprimable, lecture par caméra ou par collage. La vérification est <strong>entièrement hors ligne</strong> : la clé publique est récupérée une fois, puis conservée sur le poste.</p>
+        <div class="refs"><span>F-02</span><span>F-06</span><span>F-16</span><span>RG-16</span><span>RG-17</span><span>§12</span></div>
+        <div class="trouve"><b>Les deux règles, vérifiées</b>RG-16 : douze champs, tous déjà imprimés en clair sur la page d'à côté. RG-17 : un groupe sanguin falsifié déclenche l'avertissement <em>signature non vérifiée</em> — et la fiche reste affichée. On avertit, on ne bloque pas.</div>
+      </div>
+    </div>
+
+    <div class="etape">
+      <div class="marque"><span class="lettre">C</span><span class="duree">24 août</span></div>
+      <div class="corps">
+        <h3>Le cycle mère-enfant</h3>
+        <p>L'accouchement clôt la grossesse, s'inscrit au journal de la mère, et donne à l'enfant <strong>son propre dossier patient</strong> — même portabilité, même QR, même fiche d'urgence. Le calendrier vaccinal calcule dix échéances depuis la naissance, avec leurs statuts, et l'entrée USSD « Vaccins » devient réelle.</p>
+        <div class="refs"><span>F-11</span><span>F-12</span><span>F-24</span><span>§7.7</span><span>§7.8</span></div>
+        <div class="trouve"><b>Un défaut d'usage</b>Le rappel disait « à faire avant le 03/06 » pour une dose <em>déjà en retard</em>. Une mère qui lit une date passée ne sait pas si elle doit encore agir. Un modèle de SMS séparé a été ajouté : « en retard depuis le 03/06. Presentez-vous a votre structure. »</div>
+      </div>
+    </div>
+
+    <div class="etape">
+      <div class="marque"><span class="lettre">D</span><span class="duree">24 août</span></div>
+      <div class="corps">
+        <h3>La vie du dossier</h3>
+        <p>Le transfert est la meilleure démonstration du principe P1 que ce produit ait produite : après avoir transféré Aïcha, l'écran affiche <strong>« 4 événements cliniques, intacts »</strong>. La fusion rattache les actes d'un dossier provisoire sans les réécrire — chaque acte devient un événement nouveau qui cite son origine. Et le journal d'accès passe à l'échelle de la structure.</p>
+        <div class="refs"><span>F-13</span><span>F-15</span><span>F-18</span><span>RG-10</span><span>RG-11</span></div>
+      </div>
+    </div>
+
+    <div class="etape">
+      <div class="marque"><span class="lettre">E</span><span class="duree">24 août</span></div>
+      <div class="corps">
+        <h3>Le hors-ligne réel</h3>
+        <p>Base locale IndexedDB, file de synchronisation, reprise automatique. Un bouton dans la barre du haut simule la coupure : on saisit une consultation, la file affiche « 1 en attente », le réseau revient, la file se vide seule. Aucune intervention — NF-04 l'exige.</p>
+        <div class="refs"><span>F-17</span><span>NF-03</span><span>NF-04</span><span>§15</span></div>
+        <div class="trouve"><b>Deux pannes réelles</b>La base locale s'est corrompue après un arrêt brutal du serveur : <code>initdb</code> avortait et le prototype ne démarrait plus. Puis le rechargement échouait sur un cache de relations périmé. Les deux sont corrigées — l'ouverture reconstruit la base, et la connexion repart à neuf avant tout rechargement. Devant un jury, c'étaient des pannes sans explication.</div>
+      </div>
+    </div>
+
+    <div class="etape">
+      <div class="marque"><span class="lettre">F</span><span class="duree">24 août</span></div>
+      <div class="corps">
+        <h3>Les canaux enrichis</h3>
+        <p>Le menu USSD passe à sept entrées. Le rendez-vous devient interactif — confirmer ou demander un report. La patiente consulte qui a vu son dossier depuis son téléphone à touches, ce qui rend le principe P3 utilisable sans smartphone. Et le choix de langue persiste sur tous les écrans suivants.</p>
+        <div class="refs"><span>F-26</span><span>F-29</span><span>F-30</span><span>NF-08</span></div>
+        <div class="trouve"><b>Une contrainte que le traducteur doit connaître</b>Le wolof s'écrit avec <strong>ñ, ë, ŋ</strong> — et RG-14 interdit tout caractère non-ASCII sur l'USSD. Une passerelle qui rencontre un « ñ » bascule le message en UCS-2, ce qui divise sa longueur maximale par deux. Le catalogue doit donc être écrit en wolof translittéré. Un test refuse désormais toute chaîne hors ASCII.</div>
+      </div>
+    </div>
+
+    <div class="etape">
+      <div class="marque"><span class="lettre">G</span><span class="duree">24 août</span></div>
+      <div class="corps">
+        <h3>Le relais communautaire</h3>
+        <p>La Bajenu Gox suit un groupe de femmes de son village, reçoit les rappels à leur place, signale celles qu'on ne voit plus, et consigne ses visites — qui entrent au journal clinique, signées par elle. Le rappel de rendez-vous part désormais deux fois, avec deux rédactions : <em>« votre RDV »</em> à la patiente, <em>« Aicha a un RDV… Merci de la prevenir »</em> au relais.</p>
+        <div class="refs"><span>F-31</span><span>F-32</span><span>F-33</span><span>F-34</span></div>
+        <div class="trouve"><b>Un défaut trouvé en testant</b>Après un signalement, l'alerte disparaissait de l'écran du relais : la requête ne retenait que les grossesses « en cours ». Le signalement que le relais venait de lever devenait invisible pour elle.</div>
+      </div>
+    </div>
+
+    <div class="etape">
+      <div class="marque"><span class="lettre">H</span><span class="duree">24 août</span></div>
+      <div class="corps">
+        <h3>La supervision</h3>
+        <p>Tableau de bord district avec les quatre indicateurs de la section 2.2, répartition par structure, liste nominative des femmes en retard, export DHIS2.</p>
+        <div class="refs"><span>F-35</span><span>F-36</span><span>F-38</span><span>§8.4</span><span>§20.1</span></div>
+        <div class="trouve" style="border-left-color:var(--teal)"><b style="color:var(--teal)">La frontière qui structure l'écran</b>Le district voit des <strong>comptes</strong> — « 1 femme en retard ». La structure voit des <strong>noms</strong> — « Fatou DIOP, aucun acte enregistré ». Le tableau des acteurs l'exige : « indicateurs agrégés, sans accès aux dossiers nominatifs ». Un test refuse toute valeur non numérique dans le tableau de bord.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===================== CE QUI BLOQUE ===================== -->
+<section class="bloc">
+  <div class="tete">
+    <div class="eyebrow">Ce qui reste</div>
+    <h2>Trois dépendances extérieures</h2>
+    <p class="prose" style="color:var(--ink-2)">Aucune ne se résout en écrivant du code. Dans les trois cas, le mécanisme est construit et fonctionne ; c'est la <em>donnée de référence</em> qui manque. Chacune porte un drapeau qui remonte jusqu'à l'écran, pour que personne ne prenne un contenu provisoire pour une donnée validée.</p>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Ce qui manque</th><th>Auprès de qui</th><th>Comment c'est signalé aujourd'hui</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Le calendrier du Programme Élargi de Vaccination en vigueur</td>
+          <td>Ministère de la Santé</td>
+          <td>Chaque règle porte <code>source: 'provisoire'</code>. Un bandeau le dit à l'écran, et l'USSD ajoute « Calendrier a confirmer avec votre structure ».</td>
+        </tr>
+        <tr>
+          <td>La traduction wolof, relue par un locuteur</td>
+          <td>Un locuteur, pas une machine — le cahier des charges l'interdit explicitement</td>
+          <td>Le catalogue porte <code>validee: false</code>. Au moment du choix, l'écran USSD dit à la patiente que la traduction est provisoire.</td>
+        </tr>
+        <tr>
+          <td>Les identifiants DHIS2 de l'instance nationale</td>
+          <td>Ministère de la Santé</td>
+          <td>Le paquet exporté porte <code>_correspondance_validee: false</code> et un avertissement. Le format est le bon ; les codes sont des marqueurs.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn">
+    <div class="label">Une observation sur la palette</div>
+    <p>Le validateur de couleurs signale que le rouge d'alerte et l'ambre ne se distinguent qu'à ΔE 12,8 en vision normale — sous le seuil de 15. Sur un vidéoprojecteur, un jeton « En retard » et un jeton « À faire » peuvent se confondre au premier regard. Ce n'est pas bloquant : <strong>tous les jetons portent un libellé</strong>, la couleur n'est jamais seule porteuse de sens. Mais si vous ajoutez un jour un indicateur en couleur seule, il faudra y revenir.</p>
+  </div>
+</section>
+
+<!-- ===================== D'ICI LA FINALE ===================== -->
+<section class="bloc">
+  <div class="tete">
+    <div class="eyebrow">Les quatorze jours qui restent</div>
+    <h2>D'ici le 7 septembre</h2>
+  </div>
+
+  <div class="callout crit">
+    <div class="label">Le code est allé au bout. Arrêtez-vous là.</div>
+    <p>Les huit étapes couvraient le produit complet, pas la démonstration — celle-ci était finie le 22 août. Tout ce qui a été ajouté depuis est du bonus, et chaque ajout supplémentaire est désormais un risque net : le cahier des charges gèle les développements au 3 septembre et le code au 6, et son erreur n°6 est « modifier le code le 7 septembre au matin ».</p>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Échéance</th><th>Ce qui reste</th><th>Nature</th></tr></thead>
+      <tbody>
+        <tr><td class="ref">immédiat</td><td>Répétition complète des cinq scènes, après les étapes E à H</td><td>Répétition</td></tr>
+        <tr><td class="ref">26 août</td><td>Dépôt du pitch, avec les deux chiffres officiels d'ouverture — mortalité maternelle et taux de CPN4, sources EDS ou ANSD</td><td>Documentaire</td></tr>
+        <tr><td class="ref">avant le 3 sept.</td><td>Décider ce qui entre dans les huit minutes : les cinq scènes suffisent, le reste répond aux questions</td><td>Arbitrage</td></tr>
+        <tr><td class="ref">avant le 3 sept.</td><td>Validation de la fiche d'urgence par une sage-femme en exercice</td><td>Externe</td></tr>
+        <tr><td class="ref">4 sept.</td><td>Passe de cohérence visuelle, à 1280 × 720 <strong>et</strong> à 1024 × 768</td><td>Technique</td></tr>
+        <tr><td class="ref">5 sept.</td><td>Cinq répétitions chronométrées, puis enregistrement de la vidéo de secours</td><td>Répétition</td></tr>
+        <tr><td class="ref">6 sept.</td><td>Gel total. Base rechargée, deux onglets préparés, script imprimé, vidéo sur le bureau</td><td>Discipline</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <div class="label">Les vérifications externes encore ouvertes</div>
+    <ul class="list">
+      <li>Ratio de mortalité maternelle et taux de CPN4 au Sénégal, sources officielles récentes</li>
+      <li>Calendrier PEV en vigueur, auprès du Ministère de la Santé</li>
+      <li>Conditions d'accès et tarifs du Data Center national de Diamniadio</li>
+      <li>Position de la CDP sur l'hébergement et le consentement en santé</li>
+      <li>Disponibilité et conditions des agrégateurs USSD et SMS au Sénégal</li>
+      <li>Délai réel d'obtention d'un code court USSD</li>
+      <li>Validation du contenu de la fiche d'urgence par une sage-femme</li>
+      <li>Traduction en wolof des messages, par un locuteur — en ASCII, contrainte du canal</li>
+    </ul>
+  </div>
+
+  <div class="callout">
+    <div class="label">Ce que ce travail a appris</div>
+    <p>Les défauts les plus graves de ce projet ont tous été trouvés <strong>en répétant, pas en codant</strong> : la session d'urgence qui ouvrait le dossier complet, les deux onglets qui se battaient pour le même contexte, la base locale qui se corrompait après un arrêt brutal, l'alerte du relais qui disparaissait au moment où elle était levée. Aucun n'aurait été vu à la relecture. C'est l'argument le plus solide pour dépenser les quatorze jours qui restent en répétitions.</p>
+  </div>
+</section>
+
+</div>

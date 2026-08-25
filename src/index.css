@@ -1,0 +1,42 @@
+/* Fontes auto-hebergees. Aucun lien vers un CDN : sans reseau dans la salle,
+   une fonte distante ferait changer l'interface de visage devant le jury. */
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/ibm-plex-mono/600.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply bg-sable-50 text-sable-900 font-sans text-corps;
+  }
+
+  /* Le jury peut voir la navigation au clavier. Le focus doit etre net. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-sarcelle-600 ring-offset-2 ring-offset-sable-50;
+  }
+
+  /* Les chiffres s'alignent en colonne partout ou ils se comparent. */
+  table,
+  .tabulaire {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

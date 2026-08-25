@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env.local
+api/.pgdata/
+
+# Secrets : jamais dans le depot. Voir .env.example pour les cles attendues.
+.env

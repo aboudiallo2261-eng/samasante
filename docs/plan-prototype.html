@@ -1,0 +1,917 @@
+<title>Chantier SamaSanté</title>
+<style>
+  /* ---- Tokens : palette claire complète sur :root nu ---- */
+  :root {
+    --ground:      #FAFAF9;
+    --surface:     #FFFFFF;
+    --surface-2:   #F5F4F2;
+    --surface-3:   #EDEBE8;
+    --ink:         #1C1917;
+    --ink-2:       #44403C;
+    --ink-3:       #78716C;
+    --rule:        #E4E1DE;
+    --rule-strong: #D0CBC6;
+
+    --teal:        #0F6B5C;
+    --teal-deep:   #06332C;
+    --teal-tint:   #DCF0EA;
+    --violet:      #6D3FD4;
+    --violet-tint: #F1ECFD;
+    --red:         #B4232A;
+    --red-tint:    #FCF0F0;
+    --amber:       #A8620A;
+    --amber-tint:  #FBF3E4;
+
+    --shadow: 0 1px 2px rgba(28,25,23,.05), 0 1px 3px rgba(28,25,23,.04);
+
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #141311;
+      --surface:     #1C1B19;
+      --surface-2:   #232120;
+      --surface-3:   #2C2A27;
+      --ink:         #F2F0ED;
+      --ink-2:       #C9C4BE;
+      --ink-3:       #928C85;
+      --rule:        #332F2C;
+      --rule-strong: #474240;
+
+      --teal:        #3DBFA3;
+      --teal-deep:   #9FE5D4;
+      --teal-tint:   #0D3830;
+      --violet:      #A98BF0;
+      --violet-tint: #272042;
+      --red:         #E8737A;
+      --red-tint:    #38201F;
+      --amber:       #DFA24E;
+      --amber-tint:  #362913;
+
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 1px 3px rgba(0,0,0,.3);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:      #141311;
+    --surface:     #1C1B19;
+    --surface-2:   #232120;
+    --surface-3:   #2C2A27;
+    --ink:         #F2F0ED;
+    --ink-2:       #C9C4BE;
+    --ink-3:       #928C85;
+    --rule:        #332F2C;
+    --rule-strong: #474240;
+
+    --teal:        #3DBFA3;
+    --teal-deep:   #9FE5D4;
+    --teal-tint:   #0D3830;
+    --violet:      #A98BF0;
+    --violet-tint: #272042;
+    --red:         #E8737A;
+    --red-tint:    #38201F;
+    --amber:       #DFA24E;
+    --amber-tint:  #362913;
+
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 1px 3px rgba(0,0,0,.3);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    margin: 0;
+    padding: 0 24px 96px;
+  }
+
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  .prose { max-width: 68ch; }
+
+  h1, h2, h3, h4 { text-wrap: balance; line-height: 1.2; margin: 0; font-weight: 650; letter-spacing: -.015em; }
+  h1 { font-size: 44px; letter-spacing: -.03em; }
+  h2 { font-size: 28px; }
+  h3 { font-size: 20px; }
+  h4 { font-size: 16px; }
+  p  { margin: 0; }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  code {
+    font-family: var(--mono);
+    font-size: .88em;
+    background: var(--surface-2);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: .1em .38em;
+    color: var(--ink-2);
+  }
+
+  a { color: var(--teal); text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 3px; }
+
+  /* ---- Rythme vertical par flex+gap, jamais par marges d'éléments ---- */
+  .stack   { display: flex; flex-direction: column; gap: 20px; }
+  .stack-s { display: flex; flex-direction: column; gap: 12px; }
+  .row     { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+  section.block { display: flex; flex-direction: column; gap: 24px; padding-top: 60px; }
+  section.block > .head { display: flex; flex-direction: column; gap: 8px; }
+
+  /* ---- Bandeau de tête ---- */
+  .masthead {
+    display: flex; flex-direction: column; gap: 28px;
+    padding: 56px 0 40px;
+    border-bottom: 3px solid var(--teal);
+  }
+  .masthead .lede { font-size: 20px; color: var(--ink-2); max-width: 62ch; }
+
+  .factstrip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px; background: var(--rule);
+    border: 1px solid var(--rule); border-radius: 10px; overflow: hidden;
+  }
+  .fact { background: var(--surface); padding: 14px 16px; display: flex; flex-direction: column; gap: 3px; }
+  .fact .k { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+  .fact .v { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* ---- Cartes ---- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+
+  .callout {
+    border-left: 3px solid var(--teal);
+    background: var(--teal-tint);
+    border-radius: 0 8px 8px 0;
+    padding: 18px 20px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .callout.warn { border-left-color: var(--amber); background: var(--amber-tint); }
+  .callout.crit { border-left-color: var(--red);   background: var(--red-tint); }
+  .callout .label {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--teal);
+  }
+  .callout.warn .label { color: var(--amber); }
+  .callout.crit .label { color: var(--red); }
+
+  /* ---- Puces ---- */
+  ul.list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  ul.list > li { position: relative; padding-left: 20px; }
+  ul.list > li::before {
+    content: ""; position: absolute; left: 3px; top: .62em;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--teal);
+  }
+  ul.check { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  ul.check > li { position: relative; padding-left: 26px; }
+  ul.check > li::before {
+    content: "\25A1"; position: absolute; left: 0; top: 0;
+    font-family: var(--mono); color: var(--ink-3); font-size: 16px;
+  }
+  ul.check > li.key::before { content: "\2605"; color: var(--teal); }
+  ul.check > li.key { font-weight: 600; }
+
+  /* ---- Tableaux ---- */
+  .tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3);
+    background: var(--surface-2); white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.num, th.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.ref { font-family: var(--mono); font-size: 13px; white-space: nowrap; color: var(--ink-2); }
+
+  /* ---- Jetons ---- */
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    letter-spacing: .06em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 999px;
+    border: 1px solid var(--rule-strong); color: var(--ink-2); background: var(--surface-2);
+    white-space: nowrap;
+  }
+  .chip.teal   { color: var(--teal);   background: var(--teal-tint);   border-color: transparent; }
+  .chip.violet { color: var(--violet); background: var(--violet-tint); border-color: transparent; }
+  .chip.red    { color: var(--red);    background: var(--red-tint);    border-color: transparent; }
+  .chip.amber  { color: var(--amber);  background: var(--amber-tint);  border-color: transparent; }
+
+  /* ---- Nuancier ---- */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 12px; }
+  .swatch { border-radius: 9px; overflow: hidden; border: 1px solid var(--rule); }
+  .swatch .face { height: 68px; display: flex; align-items: flex-end; padding: 8px 10px; }
+  .swatch .face span { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .06em; }
+  .swatch .meta { padding: 9px 11px; background: var(--surface); display: flex; flex-direction: column; gap: 1px; }
+  .swatch .meta .nm { font-size: 13px; font-weight: 600; }
+  .swatch .meta .use { font-size: 12px; color: var(--ink-3); line-height: 1.45; }
+
+  /* ---- Échelle typographique ---- */
+  .typerow { display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--rule); padding-bottom: 10px; }
+  .typerow .tag { font-family: var(--mono); font-size: 11px; color: var(--ink-3); width: 120px; flex: none; letter-spacing: .05em; }
+  .typerow .spec { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+  /* ---- Phases ---- */
+  .phase {
+    display: grid; grid-template-columns: 96px 1fr; gap: 22px;
+    padding: 22px 0; border-top: 1px solid var(--rule);
+  }
+  .phase .marker { display: flex; flex-direction: column; gap: 3px; padding-top: 2px; }
+  .phase .marker .no {
+    font-family: var(--mono); font-size: 22px; font-weight: 600;
+    color: var(--teal); font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .phase .marker .when { font-family: var(--mono); font-size: 12px; color: var(--ink-3); letter-spacing: .03em; }
+  .phase .body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .phase.pivot { background: var(--teal-tint); border-radius: 10px; padding: 22px; border-top-color: transparent; }
+  .phase.pivot .marker .no { color: var(--teal-deep); }
+  .phase.freeze .marker .no { color: var(--red); }
+
+  .exit {
+    font-size: 14px; color: var(--ink-2);
+    border-left: 2px solid var(--rule-strong); padding-left: 12px;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .exit .lbl { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+
+  .files { display: flex; flex-wrap: wrap; gap: 6px; }
+  .files code { font-size: 12px; }
+
+  /* ---- Sommaire ---- */
+  .toc { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 24px; }
+  .toc a { display: flex; gap: 10px; padding: 7px 0; text-decoration: none; color: var(--ink-2); font-size: 15px; border-bottom: 1px solid var(--rule); }
+  .toc a:hover { color: var(--teal); }
+  .toc a .n { font-family: var(--mono); font-size: 12px; color: var(--ink-3); padding-top: 3px; }
+
+  @media (max-width: 720px) {
+    body { font-size: 16px; padding: 0 18px 72px; }
+    h1 { font-size: 33px; }
+    h2 { font-size: 24px; }
+    .phase { grid-template-columns: 1fr; gap: 12px; }
+    .phase .marker { flex-direction: row; align-items: baseline; gap: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+
+<div class="wrap">
+
+<header class="masthead">
+  <div class="stack-s">
+    <div class="eyebrow">Plan de construction · v1.0 · 22 août 2026</div>
+    <h1>Chantier SamaSanté</h1>
+    <p class="lede">Le chemin complet du dossier vide au prototype qui passe en finale. Seize jours, onze phases, un critère qui décide de tout : une consultation saisie à Mbour doit apparaître à Ndiaganiao sans qu'aucune donnée n'ait été transférée.</p>
+  </div>
+
+  <div class="factstrip">
+    <div class="fact"><span class="k">Pitch</span><span class="v">26 août</span></div>
+    <div class="fact"><span class="k">Gel des fonctions</span><span class="v">3 sept.</span></div>
+    <div class="fact"><span class="k">Gel du code</span><span class="v">6 sept.</span></div>
+    <div class="fact"><span class="k">Finale</span><span class="v">7–8 sept.</span></div>
+    <div class="fact"><span class="k">Jours restants</span><span class="v">16</span></div>
+  </div>
+
+  <nav class="toc">
+    <a href="#principe"><span class="n">01</span> Le principe qui gouverne le plan</a>
+    <a href="#decisions"><span class="n">02</span> Décisions techniques arrêtées</a>
+    <a href="#design"><span class="n">03</span> Système de design</a>
+    <a href="#composants"><span class="n">04</span> Bibliothèque de composants</a>
+    <a href="#ecrans"><span class="n">05</span> Les treize écrans</a>
+    <a href="#calendrier"><span class="n">06</span> Le plan jour par jour</a>
+    <a href="#recette"><span class="n">07</span> Recette d'acceptation</a>
+    <a href="#demo"><span class="n">08</span> Chorégraphie des huit minutes</a>
+    <a href="#risques"><span class="n">09</span> Risques et plan de secours</a>
+    <a href="#externe"><span class="n">10</span> À vérifier hors du code</a>
+  </nav>
+</header>
+
+<!-- ============ 01 ============ -->
+<section class="block" id="principe">
+  <div class="head">
+    <div class="eyebrow">01</div>
+    <h2>Le principe qui gouverne le plan</h2>
+  </div>
+
+  <div class="prose stack">
+    <p>Le cahier des charges du prototype vous met en garde contre une erreur précise : « soigner le visuel avant la scène 4 ». Elle est réelle. Une belle interface qui ne démontre pas la portabilité ne vaut rien, et beaucoup d'équipes perdent leur hackathon exactement là.</p>
+    <p>Ce plan résout la tension autrement que par le renoncement. Le système de design se construit <strong>une seule fois, le premier jour</strong>, avant tout écran. Une palette, une échelle typographique, douze composants primitifs. Trois heures de travail. Ensuite, on n'y repense plus jamais : chaque écran suivant s'assemble à partir de pièces déjà dessinées, donc il est <em>à la fois</em> plus rapide à écrire et automatiquement soigné.</p>
+    <p>C'est la seule façon d'obtenir les deux. Un design bâclé au début se paie en refonte à la fin, exactement pendant les journées où le document interdit de toucher au code.</p>
+  </div>
+
+  <div class="callout">
+    <div class="label">Règle de priorité</div>
+    <p>Cinq scènes, et un ordre de sacrifice écrit d'avance. Si le temps manque, on abandonne <strong>S5</strong>, puis <strong>S2</strong>. <strong>Jamais S4.</strong> La scène 4 n'est pas une fonctionnalité du projet, elle <em>est</em> le projet.</p>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th class="num">Scène</th><th>Ce que le jury voit</th><th class="num">Durée</th><th>Statut</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="ref">S1</td><td>Création du dossier d'Aïcha à CS Ndiaganiao</td><td class="num">90 s</td><td><span class="chip teal">Bloquante</span></td></tr>
+        <tr><td class="ref">S2</td><td>Aïcha consulte son rendez-vous par USSD, sans Internet</td><td class="num">60 s</td><td><span class="chip">Haute</span></td></tr>
+        <tr><td class="ref">S3</td><td>Le rappel SMS arrive sur son téléphone</td><td class="num">30 s</td><td><span class="chip">Haute</span></td></tr>
+        <tr><td class="ref">S4</td><td>CS Mbour ouvre son dossier avec son accord, y écrit, et Ndiaganiao le voit</td><td class="num">3 min</td><td><span class="chip teal">Bloquante</span></td></tr>
+        <tr><td class="ref">S5</td><td>Patiente inconsciente : sept lignes vitales en dix secondes</td><td class="num">2 min</td><td><span class="chip">Moyenne</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 02 ============ -->
+<section class="block" id="decisions">
+  <div class="head">
+    <div class="eyebrow">02</div>
+    <h2>Décisions techniques arrêtées</h2>
+    <p class="prose" style="color:var(--ink-2)">Ces sept choix sont pris. Ils ne se rediscutent pas en cours de route — c'est ce qui permet de tenir seize jours sans dériver.</p>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>Décision</th><th>Ce qu'on fait</th><th>Pourquoi</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Base de données interchangeable</strong></td>
+          <td><code>DATABASE_URL</code> défini → PostgreSQL distant. Absent → PGlite, un vrai PostgreSQL compilé en WASM dans le process Node.</td>
+          <td>La salle de finale peut être sans réseau. Le document exige que la bascule soit « une variable d'environnement » : c'est littéralement le cas. Même SQL des deux côtés, NF-07 respecté.</td>
+        </tr>
+        <tr>
+          <td><strong>Une seule application</strong></td>
+          <td>Un sélecteur de structure et d'agent dans la barre de contexte. Deux onglets du même site pour la scène 4.</td>
+          <td>Trois applications séparées coûteraient trois fois le temps pour démontrer exactement la même chose.</td>
+        </tr>
+        <tr>
+          <td><strong>Pas d'authentification</strong></td>
+          <td>Le contexte React porte <code>clinic_id</code> et <code>worker_id</code>, envoyés à chaque appel.</td>
+          <td>Une journée de travail qui n'apparaît dans aucune des cinq scènes. À expliquer au jury, pas à coder.</td>
+        </tr>
+        <tr>
+          <td><strong>Le SMS est une ligne en base</strong></td>
+          <td>Table <code>messages</code>, panneau téléphone qui l'interroge toutes les deux secondes.</td>
+          <td>Aucune dépendance opérateur pendant la démonstration. C'est exactement ce que ferait un vrai SMS, sans le risque.</td>
+        </tr>
+        <tr>
+          <td><strong>USSD par simulateur</strong></td>
+          <td>Clavier cliquable envoyant vers <code>POST /api/ussd</code>, la route même qu'appellera l'agrégateur.</td>
+          <td>Phrase à dire au jury : le simulateur remplace l'opérateur, pas le système.</td>
+        </tr>
+        <tr>
+          <td><strong>Fontes auto-hébergées</strong></td>
+          <td><code>@fontsource/ibm-plex-sans</code> et <code>-mono</code> en dépendances npm. Aucun lien vers un CDN.</td>
+          <td>Une fonte chargée depuis Internet est une dépendance externe déguisée. Sans réseau, l'interface change de visage devant le jury.</td>
+        </tr>
+        <tr>
+          <td><strong>Jeu de données à dates relatives</strong></td>
+          <td>Le seed pose la LMP d'Aïcha à <code>CURRENT_DATE - 196 jours</code>, pas à une date fixe.</td>
+          <td>Aïcha reste à 28 SA quel que soit le jour où l'on recharge. Un seed à dates fixes dérive d'une semaine par semaine et finit par contredire le script parlé.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn">
+    <div class="label">Écart relevé entre les deux documents</div>
+    <p>Le cahier des charges général gèle les fonctionnalités au <strong>3 septembre</strong> ; celui du prototype planifie encore l'urgence jusqu'au 3 et gèle le code au <strong>6</strong>. Les deux sont compatibles si on les lit comme deux gels successifs, et c'est le calendrier retenu ici : plus aucune fonctionnalité nouvelle après le 3, plus aucune ligne de code après le 6. Il faut que l'équipe partage cette lecture, pas deux dates concurrentes.</p>
+  </div>
+</section>
+
+<!-- ============ 03 ============ -->
+<section class="block" id="design">
+  <div class="head">
+    <div class="eyebrow">03</div>
+    <h2>Système de design</h2>
+    <p class="prose" style="color:var(--ink-2)">Construit le premier jour, figé ensuite. Ce document en est le spécimen : il utilise la palette et l'échelle décrites ci-dessous.</p>
+  </div>
+
+  <h3>Cinq principes</h3>
+  <div class="prose">
+    <ul class="list">
+      <li><strong>Lisible à cinq mètres.</strong> Le jury regarde un vidéoprojecteur, pas un écran de portable. Corps de base à 17 px, interlignage généreux, et les valeurs vitales — terme, groupe sanguin — traitées en display.</li>
+      <li><strong>La couleur porte du sens, jamais de la décoration.</strong> Quatre couleurs sémantiques, quatre significations, aucun recouvrement. Une interface où le rouge ne veut dire qu'une seule chose peut se permettre d'être sobre partout ailleurs.</li>
+      <li><strong>La provenance est un citoyen de première classe.</strong> Chaque événement clinique affiche sa structure d'origine, et une structure tierce est marquée en violet. Ce n'est pas une colonne de tableau, c'est un composant à part entière.</li>
+      <li><strong>La contrainte doit se voir.</strong> La fiche d'urgence a sept lignes et aucun bouton pour en sortir. L'écran de retour minimal dit à voix haute que le contenu est verrouillé. Le design met en scène la retenue au lieu de la subir.</li>
+      <li><strong>Le téléphone est un objet, pas une div — et c'est un téléphone à touches.</strong> Coque, barre d'état, écran LCD, clavier physique, menu en texte. Ce choix n'est pas esthétique mais stratégique : le principe P4 dit que le smartphone est un confort et jamais une condition. Une grille d'icônes façon smartphone inviterait le jury à demander si le système en exige un, et détruirait l'argument central du projet.</li>
+    </ul>
+  </div>
+
+  <h3>Palette</h3>
+  <div class="swatches">
+    <div class="swatch">
+      <div class="face" style="background:#0F6B5C"><span style="color:#DCF0EA">#0F6B5C</span></div>
+      <div class="meta"><span class="nm">Sarcelle primaire</span><span class="use">Actions, liens, structure de rattachement, état validé</span></div>
+    </div>
+    <div class="swatch">
+      <div class="face" style="background:#06332C"><span style="color:#9FE5D4">#06332C</span></div>
+      <div class="meta"><span class="nm">Sarcelle profond</span><span class="use">Barre de contexte, en-têtes pleins</span></div>
+    </div>
+    <div class="swatch">
+      <div class="face" style="background:#6D3FD4"><span style="color:#F1ECFD">#6D3FD4</span></div>
+      <div class="meta"><span class="nm">Violet provenance</span><span class="use">Événement écrit par une <em>autre</em> structure</span></div>
+    </div>
+    <div class="swatch">
+      <div class="face" style="background:#A8620A"><span style="color:#FBF3E4">#A8620A</span></div>
+      <div class="meta"><span class="nm">Ambre session</span><span class="use">Accès temporaire en cours, compte à rebours</span></div>
+    </div>
+    <div class="swatch">
+      <div class="face" style="background:#B4232A"><span style="color:#FCF0F0">#B4232A</span></div>
+      <div class="meta"><span class="nm">Rouge urgence</span><span class="use">Accès d'urgence, ligne rouge du journal</span></div>
+    </div>
+    <div class="swatch">
+      <div class="face" style="background:#FAFAF9;border-bottom:1px solid #E4E1DE"><span style="color:#78716C">#FAFAF9</span></div>
+      <div class="meta"><span class="nm">Sable clair</span><span class="use">Fond de page</span></div>
+    </div>
+    <div class="swatch">
+      <div class="face" style="background:#78716C"><span style="color:#FAFAF9">#78716C</span></div>
+      <div class="meta"><span class="nm">Sable moyen</span><span class="use">Texte secondaire, libellés</span></div>
+    </div>
+    <div class="swatch">
+      <div class="face" style="background:#1C1917"><span style="color:#FAFAF9">#1C1917</span></div>
+      <div class="meta"><span class="nm">Encre</span><span class="use">Texte principal</span></div>
+    </div>
+  </div>
+
+  <div class="prose stack-s">
+    <p><strong>Pourquoi ce sarcelle.</strong> Il lit comme un outil clinique, calme, sérieux — et il n'est pas le bleu SaaS que toutes les équipes concurrentes vont sortir par défaut.</p>
+    <p><strong>Pourquoi des neutres sablés et non des gris froids.</strong> Le système augmente un carnet papier, il ne le remplace pas. Le fond a la chaleur du papier. Un gris neutre pur aurait l'air de n'avoir pas été choisi.</p>
+    <p><strong>Pourquoi le violet est l'idée centrale.</strong> Quand la consultation de CS Mbour apparaît dans le journal de CS Ndiaganiao avec un liseré violet, le jury <em>voit</em> la portabilité au lieu qu'on la lui explique. C'est le paiement visuel de la scène 4, et il tient en une déclaration CSS.</p>
+  </div>
+
+  <h3>Typographie</h3>
+  <div class="card">
+    <div class="row" style="gap:10px">
+      <span class="chip teal">IBM Plex Sans</span>
+      <span class="chip">IBM Plex Mono</span>
+      <span class="chip">Auto-hébergées via npm</span>
+    </div>
+    <p style="color:var(--ink-2);font-size:15px">Plex sonne « ingénierie », pas « startup ». Et Plex Mono sert directement une règle de gestion : la règle RG-01 exclut du code patient les caractères ambigus O, 0, I et 1 parce qu'il doit être dicté au téléphone. Une fonte monospace dont les glyphes désambiguïsent ces mêmes caractères rend la règle visible à l'écran. Le choix de fonte défend la spécification.</p>
+  </div>
+
+  <div class="stack-s">
+    <div class="typerow"><span class="tag">display / 36</span><span class="spec" style="font-size:36px;font-weight:650;letter-spacing:-.025em">28 SA</span></div>
+    <div class="typerow"><span class="tag">titre / 24</span><span class="spec" style="font-size:24px;font-weight:650;letter-spacing:-.015em">Aïcha DIOP</span></div>
+    <div class="typerow"><span class="tag">section / 20</span><span class="spec" style="font-size:20px;font-weight:600">Journal clinique</span></div>
+    <div class="typerow"><span class="tag">corps / 17</span><span class="spec" style="font-size:17px">Grossesse évoluant normalement, fer et acide folique prescrits.</span></div>
+    <div class="typerow"><span class="tag">secondaire / 15</span><span class="spec" style="font-size:15px;color:var(--ink-2)">Groupe sanguin O+ (laboratoire CS Ndiaganiao, 12/03/2026)</span></div>
+    <div class="typerow"><span class="tag">libellé mono / 11</span><span class="spec eyebrow">Structure d'origine</span></div>
+    <div class="typerow"><span class="tag">code mono / 15</span><span class="spec mono" style="font-size:15px;font-weight:600">SS-7K4M-92</span></div>
+  </div>
+
+  <h3>Grille et densité</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Jeton</th><th>Valeur</th><th>Application</th></tr></thead>
+      <tbody>
+        <tr><td class="ref">espacement</td><td class="num">base 4 px, rythme 8</td><td>4 · 8 · 12 · 16 · 24 · 32 · 48 · 64</td></tr>
+        <tr><td class="ref">rayon</td><td class="num">10 / 6 / 999</td><td>Cartes / champs et boutons / jetons</td></tr>
+        <tr><td class="ref">bordure</td><td class="num">1 px</td><td>Les bordures portent la séparation, pas les ombres. Un outil clinique est plat.</td></tr>
+        <tr><td class="ref">ombre</td><td class="num">2 niveaux</td><td>Cartes posées, et surfaces flottantes seulement</td></tr>
+        <tr><td class="ref">panneau téléphone</td><td class="num">380 / 340 px</td><td>Colonne collante à droite, repliable en rail de 48 px. Jamais masqué : sous 1024 px il se superpose au lieu de disparaître.</td></tr>
+        <tr><td class="ref">barre de contexte</td><td class="num">56 px</td><td>Fixée en haut, toujours visible</td></tr>
+        <tr><td class="ref">cible de clic</td><td class="num">40 px min.</td><td>Sage-femme pressée, écran tactile possible</td></tr>
+        <tr><td class="ref">résolution cible</td><td class="num">1280 × 720</td><td>Tout doit tenir à la résolution d'un vidéoprojecteur</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 04 ============ -->
+<section class="block" id="composants">
+  <div class="head">
+    <div class="eyebrow">04</div>
+    <h2>Bibliothèque de composants</h2>
+    <p class="prose" style="color:var(--ink-2)">Douze primitives écrites le premier jour, dans <code>src/ui/</code>. Chaque écran s'assemble ensuite sans écrire une ligne de CSS nouvelle.</p>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Composant</th><th>Anatomie</th><th>Ce qu'il rend possible</th></tr></thead>
+      <tbody>
+        <tr><td class="ref">Button</td><td>3 variantes : plein, contour, danger. 2 tailles. État de chargement intégré.</td><td>Aucun bouton ne se redessine à la main dans un écran</td></tr>
+        <tr><td class="ref">Field</td><td>Libellé, champ, aide, erreur. Numérique avec suffixe d'unité.</td><td>Formulaire de CPN en six champs cohérents</td></tr>
+        <tr><td class="ref">Card</td><td>En-tête optionnel, corps, pied d'actions</td><td>Les trois blocs de la fiche patiente</td></tr>
+        <tr><td class="ref">Chip</td><td>Neutre, sarcelle, violet, ambre, rouge</td><td>États, provenances, motifs</td></tr>
+        <tr><td class="ref">ProvenanceChip</td><td>Nom de structure + point de couleur. Violet si structure tierce.</td><td><strong>Le composant de la scène 4</strong></td></tr>
+        <tr><td class="ref">Timeline</td><td>Rail vertical, pastilles datées, liseré gauche coloré par provenance</td><td>Le journal clinique, où la portabilité devient visible</td></tr>
+        <tr><td class="ref">SessionBanner</td><td>Bandeau ambre, motif, agent, compte à rebours vivant</td><td>Rappelle en permanence que l'accès est temporaire</td></tr>
+        <tr><td class="ref">OtpInput</td><td>4 cases, avance automatique, collage, secousse sur erreur, compteur de tentatives</td><td>Le moment le plus regardé de la démonstration</td></tr>
+        <tr><td class="ref">Modal</td><td>Voile, piège de focus, fermeture par Échap</td><td>Choix du motif d'urgence</td></tr>
+        <tr><td class="ref">Toast</td><td>Pile en bas à droite, 4 s</td><td>« SMS envoyé », « Consultation enregistrée »</td></tr>
+        <tr><td class="ref">EmptyState</td><td>Icône, phrase écrite en français réel</td><td>Aucun « No data » devant un jury francophone</td></tr>
+        <tr><td class="ref">Phone</td><td>Combiné à touches : barre d'état, écran d'accueil en texte, Messages, composeur, session USSD, clavier physique. Repliable.</td><td>Vend l'histoire du téléphone simple sans un mot</td></tr>
+        <tr><td class="ref">Notification</td><td>Bandeau qui surgit sur l'écran du combiné à l'arrivée d'un SMS</td><td><strong>Se lit depuis le fond de la salle</strong>, là où une ligne de liste ne se voit pas</td></tr>
+        <tr><td class="ref">PhoneRail</td><td>Rail de 48 px, libellé vertical, pastille de messages non lus</td><td>Rend le repli sans danger : un OTP qui arrive panneau fermé se signale</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <div class="label">Détails qui font la différence</div>
+    <ul class="list">
+      <li><strong>Le compte à rebours du bandeau de session est vivant.</strong> Il descend seconde par seconde devant le jury. Coût : quatre lignes. Effet : l'accès temporaire devient tangible au lieu d'être une affirmation.</li>
+      <li><strong>La saisie de l'OTP se comporte bien.</strong> Focus automatique sur la première case, avance à la frappe, collage des quatre chiffres d'un coup, secousse de 150 ms sur code faux, compteur qui décrémente visiblement. C'est l'instant où le jury juge le soin apporté.</li>
+      <li><strong>La fiche d'urgence n'a aucune sortie.</strong> Pas de lien « voir le dossier complet », même désactivé. L'absence est la démonstration.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 05 ============ -->
+<section class="block" id="ecrans">
+  <div class="head">
+    <div class="eyebrow">05</div>
+    <h2>Les treize écrans</h2>
+    <p class="prose" style="color:var(--ink-2)">Références reprises du cahier des charges du prototype. La dernière colonne est ce qui distingue un écran correct d'un écran convaincant.</p>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th class="num">Réf</th><th>Écran</th><th>Scène</th><th>L'enjeu, au-delà du fonctionnel</th></tr></thead>
+      <tbody>
+        <tr><td class="ref">E-01</td><td>Barre de contexte</td><td class="ref">toutes</td><td>La structure active doit se lire d'un coup d'œil depuis le fond de la salle — pastille de couleur, nom en gras. Le jury doit toujours savoir dans quel onglet il est.</td></tr>
+        <tr><td class="ref">E-02</td><td>Liste des patientes</td><td class="ref">S1</td><td>Ne montre que les patientes rattachées. Le bouton « Rechercher un dossier externe » est visible dès cet écran : il annonce la portabilité avant qu'on en parle.</td></tr>
+        <tr><td class="ref">E-03</td><td>Fiche patiente</td><td class="ref">S1, S4</td><td>Le groupe sanguin ne s'affiche jamais sans sa source. Le journal porte la provenance sur chaque ligne. C'est l'écran où la scène 4 se conclut.</td></tr>
+        <tr><td class="ref">E-04</td><td>Nouvelle consultation</td><td class="ref">S1, S4</td><td>Six champs, pas sept. Saisissable en quarante secondes en parlant. Chaque champ superflu coûte du temps de démonstration.</td></tr>
+        <tr><td class="ref">E-05</td><td>Recherche externe</td><td class="ref">S4</td><td>Trois modes sur le même écran : code, téléphone, nom et village. Le bouton d'urgence est présent ici, avant même toute recherche.</td></tr>
+        <tr><td class="ref">E-06</td><td>Retour minimal</td><td class="ref">S4</td><td>L'écran qui prouve que le consentement est réel. La phrase sur l'autorisation doit être grande : le présentateur la lit à voix haute.</td></tr>
+        <tr><td class="ref">E-07</td><td>Saisie de l'OTP</td><td class="ref">S4</td><td>Téléphone masqué (77 ** ** 567), motif obligatoire, tentatives restantes affichées. Le soin ici se voit.</td></tr>
+        <tr><td class="ref">E-08</td><td>Dossier externe ouvert</td><td class="ref">S4</td><td>Identique à E-03 plus le bandeau ambre à compte à rebours. Le contraste avec E-06 raconte toute l'histoire du consentement.</td></tr>
+        <tr><td class="ref">E-09</td><td>Motif d'urgence</td><td class="ref">S5</td><td>Liste fermée, aucun champ libre. Une phrase annonce la notification. Le bouton doit peser : on ne le presse pas par confort.</td></tr>
+        <tr><td class="ref">E-10</td><td>Fiche d'urgence</td><td class="ref">S5</td><td>Sept lignes, chiffres en display, aucune échappatoire. Doit s'afficher en moins de trois secondes.</td></tr>
+        <tr><td class="ref">E-11</td><td>Journal d'accès</td><td class="ref">S4, S5</td><td>Les lignes d'urgence ont un fond rouge. C'est la preuve que le système rend des comptes.</td></tr>
+        <tr><td class="ref">E-12</td><td>Boîte SMS</td><td class="ref">S3, S4, S5</td><td>Rafraîchie toutes les deux secondes. Le SMS doit apparaître pendant que le présentateur parle, pas après.</td></tr>
+        <tr><td class="ref">E-13</td><td>Écran USSD</td><td class="ref">S2</td><td>Écran noir monospace, clavier cliquable. 160 caractères, aucun accent — vérifié par test automatique, pas à l'œil.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 06 ============ -->
+<section class="block" id="calendrier">
+  <div class="head">
+    <div class="eyebrow">06</div>
+    <h2>Le plan jour par jour</h2>
+    <p class="prose" style="color:var(--ink-2)">Chaque phase porte un critère de sortie vérifiable. Une phase n'est pas finie parce que le code est écrit, elle est finie quand le critère passe.</p>
+  </div>
+
+  <div>
+    <div class="phase">
+      <div class="marker"><span class="no">00</span><span class="when">22 août</span></div>
+      <div class="body">
+        <h3>Socle et système de design</h3>
+        <ul class="list">
+          <li>Arborescence, dépendances, Vite, Tailwind, Express <span class="chip teal">fait</span></li>
+          <li>Schéma des onze tables, seed à dates relatives <span class="chip teal">fait</span></li>
+          <li>Couche base à double pilote et <code>npm run db:reset</code></li>
+          <li>Jetons de design dans <code>tailwind.config.js</code>, fontes Plex, les douze primitives de <code>src/ui/</code></li>
+        </ul>
+        <div class="exit"><span class="lbl">Terminé quand</span><span>Une commande recharge tout le jeu de données, et la liste des patientes de CS Ndiaganiao s'affiche avec la vraie palette et la vraie typographie.</span></div>
+        <div class="files"><code>api/db.js</code><code>api/reset.js</code><code>src/ui/</code><code>tailwind.config.js</code></div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="marker"><span class="no">01</span><span class="when">23 août</span></div>
+      <div class="body">
+        <h3>Scène 1 — la structure A</h3>
+        <ul class="list">
+          <li>E-01 barre de contexte, E-02 liste, E-03 fiche, E-04 nouvelle CPN</li>
+          <li>Génération du code patient au format <code>SS-XXXX-NN</code>, sans O, 0, I, 1, avec clé de contrôle</li>
+          <li>Ouverture de grossesse, calcul du terme, écriture d'événement avec chaînage SHA-256</li>
+        </ul>
+        <div class="exit"><span class="lbl">Terminé quand</span><span>Les cinq critères de la scène 1 passent, dont l'affichage du groupe sanguin avec sa source entre parenthèses.</span></div>
+        <div class="files"><code>src/clinic/PatientList.jsx</code><code>PatientRecord.jsx</code><code>NewVisit.jsx</code><code>api/index.js</code></div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="marker"><span class="no">02</span><span class="when">24 août</span></div>
+      <div class="body">
+        <h3>Portabilité, première moitié</h3>
+        <ul class="list">
+          <li>E-05 recherche, E-06 retour minimal, E-07 saisie de l'OTP</li>
+          <li><code>POST /api/lookup</code> — retour volontairement pauvre, aucune donnée médicale (RG-03)</li>
+          <li>Demande d'accès, génération de l'OTP, insertion du SMS, vérification à trois tentatives</li>
+          <li>Panneau téléphone minimal, juste la boîte SMS, pour voir l'OTP arriver</li>
+        </ul>
+        <div class="exit"><span class="lbl">Terminé quand</span><span>Depuis CS Mbour, la recherche d'Aïcha renvoie son identité et rien d'autre ; l'OTP apparaît dans le panneau téléphone en moins de deux secondes ; un code faux décrémente le compteur devant vous.</span></div>
+        <div class="files"><code>src/clinic/ExternalSearch.jsx</code><code>AccessRequest.jsx</code><code>src/phone/SmsInbox.jsx</code></div>
+      </div>
+    </div>
+
+    <div class="phase pivot">
+      <div class="marker"><span class="no">03</span><span class="when">25 août</span></div>
+      <div class="body">
+        <div class="row"><h3 style="margin:0">Portabilité, seconde moitié</h3><span class="chip teal">Jour décisif</span></div>
+        <ul class="list">
+          <li>E-08 dossier externe avec bandeau de session et compte à rebours vivant</li>
+          <li>Écriture d'un événement par CS Mbour, signée de son <code>clinic_id</code></li>
+          <li><code>ProvenanceChip</code> et liseré violet dans la timeline</li>
+          <li>Journal d'accès alimenté : recherche, lecture, écriture</li>
+        </ul>
+        <div class="exit"><span class="lbl">Terminé quand</span><span>Le critère décisif passe : dans l'onglet CS Ndiaganiao, après rafraîchissement, la consultation saisie par CS Mbour apparaît, signée CS Mbour, avec son liseré violet. Si ce critère passe le 25 au soir, le projet existe.</span></div>
+        <div class="files"><code>src/ui/Timeline.jsx</code><code>ProvenanceChip.jsx</code><code>SessionBanner.jsx</code></div>
+      </div>
+    </div>
+
+    <div class="phase freeze">
+      <div class="marker"><span class="no">04</span><span class="when">26 août</span></div>
+      <div class="body">
+        <h3>Pitch — aucun développement</h3>
+        <ul class="list">
+          <li>Captures d'écran des quatre écrans clés, sur le jeu de données propre</li>
+          <li>Deux chiffres officiels en ouverture : ratio de mortalité maternelle, taux de CPN4</li>
+          <li>Schéma d'architecture, scénario écrit, modèle économique</li>
+        </ul>
+        <div class="exit"><span class="lbl">Terminé quand</span><span>Le dossier est déposé. Si la scène 4 n'était pas passée la veille, le pitch se fait avec des maquettes statiques et une explication — ce n'est pas grave, le prototype a jusqu'au 6 septembre.</span></div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="marker"><span class="no">05</span><span class="when">27–29 août</span></div>
+      <div class="body">
+        <h3>Canal USSD</h3>
+        <ul class="list">
+          <li>Machine à états complète, quatre entrées de menu</li>
+          <li>Désambiguïsation quand un numéro porte deux dossiers — Aïcha et Fatou partagent le téléphone du mari (RG-15)</li>
+          <li>E-13, coque téléphone, écran noir, clavier cliquable</li>
+          <li>Test automatique : aucun écran au-delà de 160 caractères, aucun accent</li>
+        </ul>
+        <div class="exit"><span class="lbl">Terminé quand</span><span>Composer le code affiche d'abord le choix entre Aïcha et Fatou, puis le menu, puis le rendez-vous avec le nom de la structure. Le test de longueur et d'accents passe au vert.</span></div>
+        <div class="files"><code>api/ussd.js</code><code>src/phone/UssdScreen.jsx</code><code>api/tests/ussd.test.js</code></div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="marker"><span class="no">06</span><span class="when">30–31 août</span></div>
+      <div class="body">
+        <h3>SMS et rappels</h3>
+        <ul class="list">
+          <li>Les six modèles de messages, en français</li>
+          <li>Bouton d'envoi manuel du rappel, pour déclencher la scène 3 à la seconde près</li>
+          <li>E-12 finalisé, horodatage, défilement</li>
+        </ul>
+        <div class="exit"><span class="lbl">Terminé quand</span><span>Le rappel contient la date, l'heure et le nom de la structure, et apparaît dans le panneau téléphone en moins de deux secondes.</span></div>
+        <div class="files"><code>api/sms.js</code><code>api/texte.js</code><code>src/phone/Phone.jsx</code></div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="marker"><span class="no">06<span style="font-size:14px">b</span></span><span class="when">1<sup>er</sup> sept.</span></div>
+      <div class="body">
+        <h3>Combiné réaliste</h3>
+        <ul class="list">
+          <li>Barre d'état, écran d'accueil en texte, Messages avec compteur de non-lus</li>
+          <li>Composition de <code>*384#</code> touche par touche, puis connexion réseau visible</li>
+          <li>Bandeau de notification à l'arrivée d'un SMS, par-dessus l'écran courant</li>
+          <li>Touche rouge qui ramène toujours à l'accueil</li>
+        </ul>
+        <div class="exit"><span class="lbl">Terminé quand</span><span>Le parcours de la scène 2 se joue entièrement au clavier du combiné, et l'OTP de la scène 4 surgit en bandeau, lisible du fond de la salle.</span></div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="marker"><span class="no">07</span><span class="when">1–3 sept.</span></div>
+      <div class="body">
+        <h3>Accès d'urgence et journal</h3>
+        <ul class="list">
+          <li>E-09 motif en liste fermée, E-10 fiche de sept lignes, E-11 journal d'accès</li>
+          <li>Notification SMS vers la patiente, entrée d'audit en sévérité urgence</li>
+          <li>Dossier provisoire <code>URG-</code> si la patiente reste introuvable</li>
+        </ul>
+        <div class="exit"><span class="lbl">Terminé quand</span><span>La fiche s'affiche en moins de trois secondes sans OTP, ne comporte aucun bouton vers le dossier complet, et la ligne rouge apparaît au journal avec le SMS de notification.</span></div>
+        <div class="files"><code>api/urgence.js</code><code>src/clinic/EmergencyPanel.jsx</code><code>AccessLog.jsx</code></div>
+
+        <div class="callout crit" style="margin-top:4px">
+          <div class="label">Le piège que cette phase révèle</div>
+          <p>Une session d'urgence est une session comme une autre du point de vue du contrôle d'accès. Si la portée n'est pas vérifiée à la lecture, le bouton d'urgence ouvre le dossier complet — et la limitation à sept lignes n'est plus qu'un choix de mise en page. La portée doit être <strong>contraignante côté serveur</strong>, testée par un appel qui tente délibérément de lire le dossier complet avec une session d'urgence et doit recevoir un refus.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase freeze">
+      <div class="marker"><span class="no">08</span><span class="when">3 sept. au soir</span></div>
+      <div class="body">
+        <div class="row"><h3 style="margin:0">Gel des fonctionnalités</h3><span class="chip red">Verrou</span></div>
+        <p style="color:var(--ink-2)">Plus aucune fonctionnalité nouvelle, quelle qu'elle soit. À partir d'ici, le risque n'est plus de manquer une fonction, c'est de casser une démonstration qui marchait.</p>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="marker"><span class="no">09</span><span class="when">4 sept.</span></div>
+      <div class="body">
+        <h3>Passe de cohérence visuelle</h3>
+        <p style="color:var(--ink-2)">Pas de création : de la vérification. Le système de design existe depuis le premier jour, cette journée sert à traquer ce qui lui a échappé.</p>
+        <ul class="list">
+          <li>Toutes les couleurs viennent des jetons, aucune valeur en dur</li>
+          <li>Libellés relus : français réel, aucun terme technique visible par un soignant</li>
+          <li>États vides, états de chargement, messages d'erreur qui expliquent quoi faire</li>
+          <li>Vérification à 1280 × 720 <strong>et à 1024 × 768</strong> — beaucoup de salles sont encore équipées de projecteurs anciens, et un panneau qui disparaît en silence coûte trois scènes sur cinq</li>
+          <li>Navigation au clavier et focus visibles</li>
+        </ul>
+        <div class="exit"><span class="lbl">Terminé quand</span><span>Un parcours complet des cinq scènes ne laisse voir aucune incohérence de couleur, d'espacement ou de vocabulaire.</span></div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="marker"><span class="no">10</span><span class="when">5 sept.</span></div>
+      <div class="body">
+        <h3>Répétitions et vidéo de secours</h3>
+        <ul class="list">
+          <li>Cinq passages complets chronométrés, avec <code>npm run db:reset</code> entre chacun</li>
+          <li>Enregistrement vidéo de chaque scène — <strong>le 5, pas le matin de la finale</strong></li>
+          <li>Script imprimé, une page, en main</li>
+          <li>Test de bascule vers la base locale, réseau coupé</li>
+        </ul>
+        <div class="exit"><span class="lbl">Terminé quand</span><span>Cinq passages consécutifs tiennent dans les huit minutes sans incident, et la vidéo de secours est sur le bureau.</span></div>
+      </div>
+    </div>
+
+    <div class="phase freeze">
+      <div class="marker"><span class="no">11</span><span class="when">6 sept.</span></div>
+      <div class="body">
+        <div class="row"><h3 style="margin:0">Gel total du code</h3><span class="chip red">Verrou</span></div>
+        <p style="color:var(--ink-2)">Aucune modification, quelle qu'elle soit, y compris un libellé mal orthographié. La cause la plus fréquente d'échec en finale est un développeur qui corrige un détail le matin même. On présente le défaut mineur.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 ============ -->
+<section class="block" id="recette">
+  <div class="head">
+    <div class="eyebrow">07</div>
+    <h2>Recette d'acceptation</h2>
+    <p class="prose" style="color:var(--ink-2)">À cocher scène par scène, pas au jugé. Le critère marqué d'une étoile est le projet tout entier.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+    <div class="card">
+      <h4>Scène 1 — création</h4>
+      <ul class="check">
+        <li>Le code généré respecte <code>SS-XXXX-NN</code></li>
+        <li>Le terme se calcule automatiquement</li>
+        <li>Le groupe sanguin s'affiche avec sa source</li>
+        <li>La consultation apparaît en tête du journal</li>
+        <li>Le rendez-vous apparaît sur la fiche</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Scène 2 — USSD</h4>
+      <ul class="check">
+        <li>Le menu s'affiche</li>
+        <li>Le 771234567 propose d'abord Aïcha ou Fatou</li>
+        <li>Le choix 1 donne le RDV et la structure</li>
+        <li>Aucun écran au-delà de 160 caractères</li>
+        <li>Aucun caractère accentué</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Scène 3 — rappel</h4>
+      <ul class="check">
+        <li>Le bouton insère un SMS</li>
+        <li>Il apparaît en moins de deux secondes</li>
+        <li>Il contient date, heure et structure</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Scène 5 — urgence</h4>
+      <ul class="check">
+        <li>Le bouton est visible sans recherche préalable</li>
+        <li>Le motif est obligatoire, en liste fermée</li>
+        <li>La fiche s'affiche en moins de trois secondes</li>
+        <li>Elle contient exactement sept lignes</li>
+        <li>Aucun bouton n'ouvre le dossier complet</li>
+        <li>Le SMS de notification apparaît</li>
+        <li>Le journal affiche la ligne en sévérité urgence</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="border-color:var(--teal);border-width:2px">
+    <h4>Scène 4 — la portabilité</h4>
+    <ul class="check">
+      <li>Depuis CS Mbour, le dossier n'est pas visible sans autorisation</li>
+      <li>La recherche retourne l'identité, jamais de contenu médical</li>
+      <li>La demande d'accès génère un OTP visible dans le panneau téléphone</li>
+      <li>Un OTP erroné est refusé et décrémente le compteur</li>
+      <li>Trois échecs ferment la demande</li>
+      <li>L'OTP correct ouvre le dossier complet chez CS Mbour</li>
+      <li>Le bandeau affiche le motif et l'échéance qui descend</li>
+      <li>La consultation de CS Mbour est enregistrée avec son propre <code>clinic_id</code></li>
+      <li class="key">Dans l'onglet CS Ndiaganiao, après rafraîchissement, la consultation de CS Mbour apparaît, signée CS Mbour</li>
+      <li>Le journal d'accès contient la recherche, la lecture et l'écriture</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 08 ============ -->
+<section class="block" id="demo">
+  <div class="head">
+    <div class="eyebrow">08</div>
+    <h2>Chorégraphie des huit minutes</h2>
+    <p class="prose" style="color:var(--ink-2)">Deux onglets, un panneau téléphone visible dans les deux, un présentateur qui parle pendant qu'un autre manipule.</p>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th class="num">Temps</th><th>Scène</th><th>Ce qui se passe à l'écran</th></tr></thead>
+      <tbody>
+        <tr><td class="num">0:00</td><td>Ouverture</td><td>Les deux chiffres officiels. Puis la formule : un dossier qui suit la patiente, pas la clinique.</td></tr>
+        <tr><td class="num">0:45</td><td>S1</td><td>Onglet A. Création d'Aïcha, grossesse, consultation, rendez-vous. Le code patient s'affiche en monospace.</td></tr>
+        <tr><td class="num">2:15</td><td>S2</td><td>Panneau téléphone. Le choix entre Aïcha et Fatou passe au premier plan — une phrase sur le téléphone partagé au village. Puis le rendez-vous.</td></tr>
+        <tr><td class="num">3:15</td><td>S3</td><td>Déclenchement du rappel. Le SMS tombe pendant qu'on parle.</td></tr>
+        <tr><td class="num">3:45</td><td>S4</td><td>« Aïcha part accoucher chez sa mère, à Mbour. » Onglet B, code saisi, retour minimal lu à voix haute, demande d'accès, OTP dans le téléphone, dossier ouvert, consultation saisie. Retour onglet A, rafraîchissement, la ligne violette est là.</td></tr>
+        <tr><td class="num">6:45</td><td>S5</td><td>Patiente inconsciente. Motif coché, sept lignes affichées. Puis la notification et la ligne rouge du journal.</td></tr>
+        <tr><td class="num">7:45</td><td>Clôture</td><td>« En urgence obstétricale, SamaSanté ne demande jamais d'autorisation. Il donne l'information vitale en dix secondes, et rend des comptes ensuite. »</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <div class="label">La phrase qui porte la scène 4</div>
+    <p>« Sans aucun transfert, sans aucun appel téléphonique, la structure d'origine voit la consultation faite à Mbour. » Elle se dit pendant que le liseré violet apparaît à l'écran. Le geste et la phrase doivent tomber ensemble — c'est ce qui se répète cinq fois le 5 septembre.</p>
+  </div>
+
+  <div class="callout warn">
+    <div class="label">Préparation des deux onglets</div>
+    <p>Chaque onglet s'ouvre sur une URL qui fige sa structure : <code>?structure=CS-NDIA</code> pour l'onglet A, <code>?structure=CS-MBOUR</code> pour l'onglet B. Le contexte est gardé par onglet, jamais partagé entre eux — sans quoi le rafraîchissement de l'onglet A, au moment décisif de la scène 4, le ferait basculer sur Mbour et la démonstration s'effondrerait là où elle doit convaincre.</p>
+  </div>
+</section>
+
+<!-- ============ 09 ============ -->
+<section class="block" id="risques">
+  <div class="head">
+    <div class="eyebrow">09</div>
+    <h2>Risques et plan de secours</h2>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Panne</th><th>Gravité</th><th>Parade, préparée à l'avance</th></tr></thead>
+      <tbody>
+        <tr><td>Pas de réseau dans la salle</td><td><span class="chip red">Élevée</span></td><td>PGlite en local : on retire <code>DATABASE_URL</code> et tout fonctionne. Testé le 5 septembre, réseau coupé.</td></tr>
+        <tr><td>La base distante est indisponible</td><td><span class="chip red">Élevée</span></td><td>Même parade, une variable d'environnement.</td></tr>
+        <tr><td>Un bouton ne répond plus</td><td><span class="chip amber">Moyenne</span></td><td>Vidéo enregistrée de chaque scène, sur le bureau, enregistrée le 5.</td></tr>
+        <tr><td>Le jeu de données est pollué par une répétition</td><td><span class="chip amber">Moyenne</span></td><td><code>npm run db:reset</code> en une commande, systématique avant chaque passage.</td></tr>
+        <tr><td>Le présentateur perd le fil</td><td><span class="chip amber">Moyenne</span></td><td>Script imprimé d'une page, en main.</td></tr>
+        <tr><td>Le jury conteste l'hébergement</td><td><span class="chip amber">Moyenne</span></td><td>Réponse préparée : données fictives en prototype, hébergement au Sénégal en production, le déménagement est une configuration.</td></tr>
+        <tr><td>Trop de fonctionnalités, aucune stable</td><td><span class="chip red">Élevée</span></td><td>Les deux gels, du 3 et du 6 septembre. C'est la parade la plus importante de la liste.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="block" id="externe">
+  <div class="head">
+    <div class="eyebrow">10</div>
+    <h2>À vérifier hors du code</h2>
+    <p class="prose" style="color:var(--ink-2)">Huit points qui ne peuvent pas être affirmés devant un jury sans vérification externe. Ils ne demandent pas de développement, mais ils demandent du temps — à répartir sur les seize jours, pas à découvrir le 6 septembre.</p>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th class="num">#</th><th>Point</th><th>Source à obtenir</th><th>Échéance utile</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td>Ratio de mortalité maternelle et taux de CPN4</td><td>EDS Sénégal, ANSD ou Ministère de la Santé</td><td class="num">avant le 26 août</td></tr>
+        <tr><td class="num">2</td><td>Calendrier PEV en vigueur</td><td>Ministère de la Santé, pas une source secondaire</td><td class="num">avant le 3 sept.</td></tr>
+        <tr><td class="num">3</td><td>Validation de la fiche d'urgence</td><td>Une sage-femme en exercice</td><td class="num">avant le 1<sup>er</sup> sept.</td></tr>
+        <tr><td class="num">4</td><td>Traduction wolof des messages</td><td>Un locuteur, jamais une traduction automatique</td><td class="num">avant le 3 sept.</td></tr>
+        <tr><td class="num">5</td><td>Conditions du Data Center de Diamniadio</td><td>Opérateur du centre</td><td class="num">avant la finale</td></tr>
+        <tr><td class="num">6</td><td>Position de la CDP sur les données de santé</td><td>Commission de Protection des Données Personnelles</td><td class="num">avant la finale</td></tr>
+        <tr><td class="num">7</td><td>Disponibilité des agrégateurs USSD et SMS</td><td>Africa's Talking, InTouch</td><td class="num">avant la finale</td></tr>
+        <tr><td class="num">8</td><td>Délai d'obtention d'un code court</td><td>Opérateurs sénégalais</td><td class="num">avant la finale</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn">
+    <div class="label">Le point 3 mérite un effort particulier</div>
+    <p>Une sage-femme dans le jury regardera la fiche d'urgence en premier. Sept lignes validées par une praticienne valent plus que n'importe quelle démonstration technique — et l'inverse est vrai : une ligne qui sonne faux décrédibilise tout le reste.</p>
+  </div>
+</section>
+
+</div>

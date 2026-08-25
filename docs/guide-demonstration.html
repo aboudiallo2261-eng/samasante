@@ -1,0 +1,567 @@
+<title>Conduire la démonstration</title>
+<style>
+  :root {
+    --ground:      #FAFAF9;
+    --surface:     #FFFFFF;
+    --surface-2:   #F5F4F2;
+    --ink:         #1C1917;
+    --ink-2:       #44403C;
+    --ink-3:       #78716C;
+    --rule:        #E4E1DE;
+    --teal:        #0F6B5C;
+    --teal-tint:   #DCF0EA;
+    --violet:      #6D3FD4;
+    --violet-tint: #F1ECFD;
+    --red:         #B4232A;
+    --red-tint:    #FCF0F0;
+    --amber:       #A8620A;
+    --amber-tint:  #FBF3E4;
+    --shadow: 0 1px 2px rgba(28,25,23,.05), 0 1px 3px rgba(28,25,23,.04);
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #141311; --surface: #1C1B19; --surface-2: #232120;
+      --ink: #F2F0ED; --ink-2: #C9C4BE; --ink-3: #928C85; --rule: #332F2C;
+      --teal: #3DBFA3; --teal-tint: #0D3830;
+      --violet: #A98BEE; --violet-tint: #241748;
+      --red: #E8737A; --red-tint: #38201F;
+      --amber: #DFA24E; --amber-tint: #362913;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 1px 3px rgba(0,0,0,.3);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #141311; --surface: #1C1B19; --surface-2: #232120;
+    --ink: #F2F0ED; --ink-2: #C9C4BE; --ink-3: #928C85; --rule: #332F2C;
+    --teal: #3DBFA3; --teal-tint: #0D3830;
+    --violet: #A98BEE; --violet-tint: #241748;
+    --red: #E8737A; --red-tint: #38201F;
+    --amber: #DFA24E; --amber-tint: #362913;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 1px 3px rgba(0,0,0,.3);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--ground); color: var(--ink); font-family: var(--sans);
+    font-size: 17px; line-height: 1.65; margin: 0; padding: 0 24px 96px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 940px; margin: 0 auto; }
+  .prose { max-width: 66ch; }
+
+  h1, h2, h3 { margin: 0; line-height: 1.2; font-weight: 650; letter-spacing: -.015em; text-wrap: balance; }
+  h1 { font-size: 42px; letter-spacing: -.03em; }
+  h2 { font-size: 27px; }
+  h3 { font-size: 18px; }
+  p { margin: 0; }
+
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; font-weight: 600;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3);
+  }
+  code {
+    font-family: var(--mono); font-size: .87em; background: var(--surface-2);
+    border: 1px solid var(--rule); border-radius: 4px; padding: .1em .38em; color: var(--ink-2);
+  }
+  kbd {
+    font-family: var(--sans); font-size: .87em; font-weight: 600;
+    background: var(--surface); border: 1px solid var(--rule);
+    border-bottom-width: 2px; border-radius: 5px; padding: .1em .45em; color: var(--ink);
+    white-space: nowrap;
+  }
+  pre {
+    margin: 0; overflow-x: auto; background: var(--surface-2);
+    border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px;
+    font-family: var(--mono); font-size: 13.5px; line-height: 1.6; color: var(--ink-2);
+  }
+
+  header.masthead {
+    display: flex; flex-direction: column; gap: 18px;
+    padding: 56px 0 34px; border-bottom: 3px solid var(--teal);
+  }
+  header.masthead .lede { font-size: 20px; color: var(--ink-2); max-width: 62ch; }
+
+  section.bloc { display: flex; flex-direction: column; gap: 20px; padding-top: 56px; }
+  section.bloc > .tete { display: flex; flex-direction: column; gap: 8px; }
+
+  .callout {
+    border-left: 3px solid var(--teal); background: var(--teal-tint);
+    border-radius: 0 8px 8px 0; padding: 16px 20px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .callout.warn { border-left-color: var(--amber); background: var(--amber-tint); }
+  .callout.crit { border-left-color: var(--red); background: var(--red-tint); }
+  .callout.dire { border-left-color: var(--violet); background: var(--violet-tint); }
+  .callout .label {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--teal);
+  }
+  .callout.warn .label { color: var(--amber); }
+  .callout.crit .label { color: var(--red); }
+  .callout.dire .label { color: var(--violet); }
+  .callout.dire p { font-size: 18px; font-style: italic; }
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; min-width: 520px; }
+  th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th {
+    font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-3); background: var(--surface-2); white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.mono { font-family: var(--mono); font-size: 13.5px; white-space: nowrap; }
+
+  /* Une démonstration = un bloc numéroté */
+  .demos { display: flex; flex-direction: column; gap: 0; }
+  .demo { display: grid; grid-template-columns: 58px 1fr; gap: 18px; padding: 22px 0; border-top: 1px solid var(--rule); }
+  .demo:first-child { border-top: 0; }
+  .demo .num {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--teal); color: #fff; font-weight: 650; font-size: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  .demo .corps { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .demo h3 .ref {
+    margin-left: 8px; font-family: var(--mono); font-size: 11px; font-weight: 600;
+    letter-spacing: .06em; color: var(--ink-3); background: var(--surface-2);
+    border: 1px solid var(--rule); border-radius: 99px; padding: 2px 8px;
+    vertical-align: middle; white-space: nowrap;
+  }
+  ol.pas { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15.5px; }
+  ol.pas li::marker { font-family: var(--mono); font-size: 13px; color: var(--ink-3); }
+  .voir {
+    font-size: 15px; color: var(--ink-2);
+    border-left: 2px solid var(--teal); padding-left: 12px;
+  }
+  .voir b {
+    font-family: var(--mono); font-size: 11px; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--teal); display: block;
+  }
+
+  ul.list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  ul.list > li { position: relative; padding-left: 19px; font-size: 15.5px; }
+  ul.list > li::before {
+    content: ""; position: absolute; left: 3px; top: .6em;
+    width: 5px; height: 5px; border-radius: 50%; background: var(--teal);
+  }
+
+  @media (max-width: 700px) {
+    body { font-size: 16px; padding: 0 18px 72px; }
+    h1 { font-size: 32px; } h2 { font-size: 23px; }
+    .demo { grid-template-columns: 1fr; gap: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+</style>
+
+<div class="wrap">
+
+<header class="masthead">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div class="eyebrow">SamaSanté · guide du présentateur</div>
+    <h1>Conduire la démonstration</h1>
+    <p class="lede">Vingt démonstrations, du parcours de huit minutes aux fonctionnalités qu'on ne montre que si on vous les demande. Chacune donne le chemin exact, ce que le jury doit voir, et la phrase à dire.</p>
+  </div>
+</header>
+
+<!-- ======================= PRÉPARATION ======================= -->
+<section class="bloc">
+  <div class="tete">
+    <div class="eyebrow">Avant d'entrer dans la salle</div>
+    <h2>Préparation</h2>
+  </div>
+
+  <pre>npm run db:reset     # recharge le jeu de données — à faire avant CHAQUE passage
+npm run dev          # lance l'API et l'interface</pre>
+
+  <p class="prose">Ouvrez ensuite <strong>deux onglets</strong>, chacun figé sur sa structure par son adresse. Ne les intervertissez jamais : l'onglet A est la structure d'origine, l'onglet B celle qui ne connaît pas Aïcha.</p>
+
+  <pre>Onglet A   http://localhost:5173/?structure=CS-NDIA
+Onglet B   http://localhost:5173/?structure=CS-MBOUR</pre>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Compte</th><th>Nom</th><th>Rôle</th><th>Mot de passe</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">SF-012</td><td>Awa NDIAYE</td><td>Sage-femme · CS Ndiaganiao</td><td class="mono">1234</td></tr>
+        <tr><td class="mono">RES-001</td><td>Ndeye GUEYE</td><td>Responsable · CS Ndiaganiao</td><td class="mono">1234</td></tr>
+        <tr><td class="mono">REL-003</td><td>Bineta NDIAYE</td><td>Relais communautaire</td><td class="mono">1234</td></tr>
+        <tr><td class="mono">INF-024</td><td>Ousmane FALL</td><td>Infirmier · CS Mbour</td><td class="mono">1234</td></tr>
+        <tr><td class="mono">SF-031</td><td>Coumba BA</td><td>Sage-femme · Poste de santé Joal</td><td class="mono">1234</td></tr>
+        <tr><td class="mono">INF-008</td><td>Mamadou SECK</td><td>Infirmier · CS Ndiaganiao</td><td class="mono">1234</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Patiente</th><th>Code</th><th>Situation</th><th>Téléphone</th></tr></thead>
+      <tbody>
+        <tr><td>Aïcha DIOP, 32 ans</td><td class="mono">SS-7K4M-92</td><td>28 SA · césarienne 2023 · allergie pénicilline</td><td class="mono">77 123 45 67</td></tr>
+        <tr><td>Fatou DIOP, 26 ans</td><td class="mono">SS-3B8P-41</td><td>12 SA</td><td class="mono">77 123 45 67 <em>— le même</em></td></tr>
+        <tr><td>Mariama SARR, 29 ans</td><td class="mono">SS-9T2R-07</td><td>Poste de santé Joal · groupe sanguin déclaré</td><td class="mono">77 555 88 99</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <div class="label">Le seul geste du combiné à ne pas oublier</div>
+    <p>Les SMS n'apparaissent pas d'eux-mêmes sur l'écran du téléphone : une enveloppe <strong>✉</strong> et un compteur s'allument en haut, et il faut appuyer sur <kbd>1</kbd> (Messages) pour lire. C'est vrai pour le code d'accès de la scène 4, pour le rappel de la scène 3 et pour la notification d'urgence de la scène 5. Répétez ce geste jusqu'à ce qu'il soit machinal — c'est le seul de toute la démonstration qui peut vous faire hésiter devant le jury.</p>
+  </div>
+
+  <div class="callout warn">
+    <div class="label">Le mot de passe est 1234 — dites-le avant qu'on vous le demande</div>
+    <p>Un jury attentif le remarquera. Prenez les devants : <em>« quatre chiffres pour la démonstration, parce qu'il faut pouvoir le taper devant vous. Le code impose un minimum configurable, et la mise en production le remonte à douze. Les mots de passe sont hachés en bcrypt au coût 12, comme l'exige la section 13.5. »</em></p>
+  </div>
+</section>
+
+<!-- ======================= LES CINQ SCÈNES ======================= -->
+<section class="bloc">
+  <div class="tete">
+    <div class="eyebrow">Les huit minutes</div>
+    <h2>Le parcours principal</h2>
+    <p class="prose" style="color:var(--ink-2)">Ces cinq scènes sont la démonstration. Tout le reste de ce guide ne se montre que si on vous le demande — ou si le temps le permet.</p>
+  </div>
+
+  <div class="demos">
+
+    <div class="demo">
+      <div class="num">1</div>
+      <div class="corps">
+        <h3>Créer un dossier<span class="ref">90 s · onglet A</span></h3>
+        <ol class="pas">
+          <li><kbd>Nouvelle patiente</kbd> — prénom, nom, village, téléphone, groupe sanguin, allergie</li>
+          <li>Renseignez les dernières règles pour ouvrir la grossesse, puis <kbd>Créer le dossier</kbd></li>
+          <li>Le code patient s'affiche en grand. <kbd>Ouvrir le dossier</kbd></li>
+          <li><kbd>Nouvelle consultation</kbd> — six champs, une date de rendez-vous, <kbd>Enregistrer</kbd></li>
+        </ol>
+        <div class="voir"><b>Ce que le jury doit voir</b>Le code <code>SS-XXXX-NN</code> sans O, 0, I ni 1 — il se dicte au téléphone. Le terme calculé tout seul. Et le groupe sanguin, qui ne s'affiche <strong>jamais</strong> nu : il porte toujours sa source et sa date — « déclaré par la patiente » n'est pas « confirmé par le laboratoire », et en salle d'accouchement la différence compte.</div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="num">2</div>
+      <div class="corps">
+        <h3>Consulter par USSD<span class="ref">60 s · panneau téléphone</span></h3>
+        <ol class="pas">
+          <li>Sur le combiné, composez <code>*384#</code> touche par touche</li>
+          <li>Touche verte <kbd>✆</kbd> — « Connexion… » puis l'écran de choix</li>
+          <li><kbd>1</kbd> pour Aïcha, touche verte. Puis <kbd>1</kbd>, touche verte</li>
+        </ol>
+        <div class="voir"><b>Le détail qui distingue</b>L'écran « Ce numero suit 2 personnes » — Aïcha et Fatou partagent le téléphone du mari. Dites-le : <em>au village, un même téléphone porte souvent plusieurs femmes du foyer.</em> Peu d'équipes y auront pensé.</div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="num">3</div>
+      <div class="corps">
+        <h3>Le rappel SMS<span class="ref">30 s · onglet A</span></h3>
+        <ol class="pas">
+          <li>Sur la fiche d'Aïcha, à côté du prochain rendez-vous : <kbd>Envoyer le rappel</kbd></li>
+        </ol>
+        <div class="voir"><b>Ce que le jury doit voir</b>Le bandeau qui surgit sur le combiné en moins d'une seconde, pendant que vous parlez encore. Le SMS porte la date, l'heure et le nom de la structure.</div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="num">4</div>
+      <div class="corps">
+        <h3>La portabilité<span class="ref">3 min · onglet B puis A</span></h3>
+        <ol class="pas">
+          <li>Onglet B. <kbd>Rechercher un dossier externe</kbd>, code <code>SS-7K4M-92</code>, <kbd>Rechercher</kbd></li>
+          <li><strong>Lisez la phrase à voix haute</strong> : « Le contenu du dossier n'est pas accessible sans l'autorisation de la patiente. »</li>
+          <li>Le motif est déjà sur « Consultation prénatale » — il sera inscrit au journal. <kbd>Demander l'accès</kbd></li>
+          <li><strong>Sur le combiné, appuyez sur <kbd>1</kbd> (Messages) pour lire le code.</strong> Il n'apparaît pas tout seul</li>
+          <li>Tapez d'abord un code faux : « Code incorrect », le compteur descend à 2, les cases se vident</li>
+          <li>Puis le bon code. Le quatrième chiffre valide tout seul, sans bouton</li>
+          <li>Le dossier s'ouvre. <kbd>Nouvelle consultation</kbd>, saisissez-la, enregistrez</li>
+          <li>Retournez sur l'onglet A et <strong>rafraîchissez</strong></li>
+        </ol>
+        <div class="voir"><b>Le moment décisif</b>La consultation de Mbour apparaît chez Ndiaganiao, avec un liseré violet et la mention « CS Mbour ». Les deux consultations locales restent neutres. Le contraste fait tout.</div>
+        <div class="voir"><b>Deux détails à dire au passage</b>Avant le consentement, Mbour ne lit que <strong>« Aicha D. »</strong> — le nom est abrégé, le dossier fermé. Et le SMS ne dit pas seulement le code : il nomme la structure qui demande, pour que la patiente sache à quoi elle consent.</div>
+      </div>
+    </div>
+
+    <div class="callout dire">
+      <div class="label">La phrase de la scène 4</div>
+      <p>« Sans aucun transfert, sans aucun appel téléphonique, la structure d'origine voit la consultation faite à Mbour. »</p>
+    </div>
+
+    <div class="demo">
+      <div class="num">5</div>
+      <div class="corps">
+        <h3>L'accès d'urgence<span class="ref">2 min · onglet B</span></h3>
+        <ol class="pas">
+          <li><kbd>Rechercher un dossier externe</kbd> puis <kbd>⚠ Accès d'urgence</kbd></li>
+          <li>L'accompagnant donne un numéro : <code>77 123 45 67</code>, <kbd>Rechercher</kbd></li>
+          <li>Deux résultats — l'agent tranche. <kbd>⚠ Ouvrir la fiche</kbd> sur Aïcha</li>
+          <li>Cochez un motif, <kbd>Ouvrir la fiche</kbd></li>
+        </ol>
+        <div class="voir"><b>Ce que le jury doit voir</b>Sept lignes, affichées en moins d'une seconde, sans OTP. <strong>Et aucun bouton pour ouvrir le dossier complet</strong> — montrez l'écran du doigt : « ‹ Retour » est le seul bouton de tout l'écran, littéralement. L'écran le dit lui-même : « un bouton qui ouvre tout serait pressé par confort. »</div>
+        <div class="voir"><b>Puis, sur le combiné</b>Appuyez sur <kbd>1</kbd> : la patiente a reçu « votre dossier a ete consulte en urgence par CS Mbour ». Elle n'a pas autorisé — mais elle sait, et elle sait par qui.</div>
+      </div>
+    </div>
+
+    <div class="callout dire">
+      <div class="label">La phrase de clôture</div>
+      <p>« En urgence obstétricale, SamaSanté ne demande jamais d'autorisation. Il donne l'information vitale en dix secondes, et rend des comptes ensuite. »</p>
+    </div>
+
+    <div class="callout">
+      <div class="label">Gardez le journal d'accès pour la toute fin</div>
+      <p>Ouvrez <kbd>Journal d'accès</kbd> sur la fiche d'Aïcha <strong>après</strong> la scène 5, jamais avant. À ce moment-là il contient la trace complète de ce que le jury vient de voir se dérouler — recherche, demande, accès accordé, lecture, écriture depuis Mbour, puis l'accès d'urgence avec son motif. Ouvert plus tôt, il est presque vide et ne prouve rien.</p>
+      <p>La phrase : <em>« tout ce que vous venez de me voir faire est là, avec qui, quand, depuis quelle structure et pourquoi. Et cette liste, la patiente la consulte depuis son téléphone à touches. »</em></p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ======================= SI ON VOUS DEMANDE ======================= -->
+<section class="bloc">
+  <div class="tete">
+    <div class="eyebrow">Les quinze autres</div>
+    <h2>Si on vous le demande</h2>
+    <p class="prose" style="color:var(--ink-2)">Chacune répond à une question précise. Ne les enchaînez pas : sortez celle qui répond à la question posée, puis revenez au fil.</p>
+  </div>
+
+  <div class="demos">
+
+    <div class="demo">
+      <div class="num">6</div>
+      <div class="corps">
+        <h3>Le QR du carnet<span class="ref">F-16 · fiche patiente</span></h3>
+        <p style="font-size:15.5px;color:var(--ink-2)"><strong>Répond à :</strong> « et s'il n'y a aucun réseau ? »</p>
+        <ol class="pas">
+          <li>Fiche d'Aïcha, <kbd>Carnet · QR</kbd></li>
+          <li>Montrez la page imprimable : le QR à côté des mêmes informations en clair</li>
+        </ol>
+        <div class="voir"><b>Ce qu'il faut dire</b>« Le QR ne contient que ce que le carnet papier imprime déjà en clair sur la page d'à côté. Il n'ajoute aucune fuite — il rend lisible par une machine ce qui l'est déjà par un œil. Signature Ed25519 : la vérification se fait avec la clé publique, pas en interrogeant le serveur — un poste sans réseau peut donc contrôler un carnet. »</div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="num">7</div>
+      <div class="corps">
+        <h3>Lire un carnet falsifié<span class="ref">RG-17 · recherche externe</span></h3>
+        <p style="font-size:15.5px;color:var(--ink-2)"><strong>Répond à :</strong> « comment savez-vous que le carnet est authentique ? »</p>
+        <ol class="pas">
+          <li><kbd>Rechercher un dossier externe</kbd> puis <kbd>Scanner le carnet</kbd></li>
+          <li>Collez une charge dont vous avez modifié un champ</li>
+        </ol>
+        <div class="voir"><b>Ce que le jury doit voir</b>« Signature non vérifiée » — <strong>et la fiche reste affichée</strong>. Dites pourquoi : « un carnet légitime peut avoir été réédité. En urgence, refuser d'afficher une information vitale serait un remède pire que le mal. On avertit, on ne bloque pas. »</div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="num">8</div>
+      <div class="corps">
+        <h3>Le mode hors ligne<span class="ref">F-17 · barre du haut</span></h3>
+        <p style="font-size:15.5px;color:var(--ink-2)"><strong>Répond à :</strong> « et dans un poste sans Internet ? »</p>
+        <ol class="pas">
+          <li>Cliquez <kbd>En ligne</kbd> dans la barre — il passe à <kbd>Hors ligne</kbd></li>
+          <li>Saisissez une consultation : le compteur affiche « 1 en attente »</li>
+          <li>Recliquez pour rétablir le réseau, et attendez deux secondes</li>
+        </ol>
+        <div class="voir"><b>Ce que le jury doit voir</b>La file se vide <strong>toute seule</strong>, en deux à trois secondes. « Personne n'appuie sur un bouton de synchronisation. Et il n'y a jamais de conflit : on n'écrase rien, on ajoute. Deux structures ajoutent deux lignes, le serveur les range par date. »</div>
+        <div class="voir"><b>Si on vous demande « et si la synchronisation repart deux fois ? »</b>Chaque acte reçoit son identifiant sur le téléphone, avant d'être envoyé. Le serveur reconnaît un acte déjà reçu et le renvoie en « déjà reçu » — sans le réécrire, et sans écraser ce qu'il contenait. Vérifié en rejouant un envoi : le dossier n'a pas bougé.</div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="num">9</div>
+      <div class="corps">
+        <h3>Le relais communautaire<span class="ref">F-31 à F-34 · liste des patientes</span></h3>
+        <p style="font-size:15.5px;color:var(--ink-2)"><strong>Répond à :</strong> « qui fait venir les femmes ? » — et c'est votre meilleur argument d'adoption.</p>
+        <ol class="pas">
+          <li>Onglet A, <kbd>Relais communautaire</kbd> — Bineta NDIAYE suit Aïcha et Fatou</li>
+          <li>Sur Fatou : <kbd>Perdue de vue</kbd>, motif, <kbd>Signaler</kbd></li>
+          <li>Puis <kbd>Visite à domicile</kbd>, cochez « Je l'ai vue », enregistrez</li>
+        </ol>
+        <div class="voir"><b>Ce qu'il faut dire</b>« Cet écran ne montre aucun contenu médical — ni tension, ni groupe sanguin, ni antécédent. Un relais accompagne, elle ne soigne pas : elle a besoin de savoir qui n'est pas venue, pas de savoir pourquoi. » Puis : « la Bajenu Gox est le canal réel d'accompagnement au Sénégal. C'est notre levier d'adoption. »</div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="num">10</div>
+      <div class="corps">
+        <h3>Le rappel qui part deux fois<span class="ref">F-32</span></h3>
+        <p style="font-size:15.5px;color:var(--ink-2)">Enchaîne naturellement après la précédente.</p>
+        <ol class="pas">
+          <li>Fiche d'Aïcha, <kbd>Envoyer le rappel</kbd></li>
+        </ol>
+        <div class="voir"><b>Ce qu'il faut dire</b>« Le rappel part à la patiente <em>et</em> à son relais, avec deux rédactions différentes : "votre RDV" pour elle, "Aicha a un RDV… Merci de la prevenir" pour le relais. Beaucoup de femmes ne lisent pas, ou n'ont pas le téléphone en main. »</div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="num">11</div>
+      <div class="corps">
+        <h3>Le tableau de bord district<span class="ref">F-35 · liste des patientes</span></h3>
+        <p style="font-size:15.5px;color:var(--ink-2)"><strong>Répond à :</strong> « qui paie ? » — c'est le modèle économique.</p>
+        <ol class="pas">
+          <li><kbd>Supervision</kbd>, choisissez le district de Mbour</li>
+          <li>Faites défiler jusqu'à « Femmes en retard · CS Ndiaganiao »</li>
+        </ol>
+        <div class="voir"><b>Le point à marteler</b>« Le district voit des <strong>comptes</strong>. La structure voit des <strong>noms</strong>. Il faut un nom pour aller chercher quelqu'un, et le district n'ira pas. » Puis : « le district ne paie pas pour que les femmes soient suivies — il paie pour ces indicateurs, qu'il reconstitue aujourd'hui à la main avec des mois de retard. »</div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="num">12</div>
+      <div class="corps">
+        <h3>L'export DHIS2<span class="ref">F-38 · supervision</span></h3>
+        <ol class="pas">
+          <li>Sur l'écran Supervision, <kbd>Export DHIS2</kbd> — un fichier se télécharge</li>
+        </ol>
+        <div class="voir"><b>Soyez franc sur la limite</b>« Le format <code>dataValueSet</code> est celui qu'attend l'API DHIS2. Les identifiants, eux, sont propres à l'instance nationale : nous les obtiendrons du Ministère. Le fichier porte le drapeau qui le dit, pour que personne ne l'importe en croyant la correspondance faite. »</div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="num">13</div>
+      <div class="corps">
+        <h3>Le transfert de suivi<span class="ref">F-13 · fiche patiente</span></h3>
+        <p style="font-size:15.5px;color:var(--ink-2)"><strong>Répond à :</strong> « et si elle déménage pour de bon ? »</p>
+        <ol class="pas">
+          <li>Fiche d'Aïcha, <kbd>Transférer</kbd>, choisissez CS Mbour, motif, <kbd>Transférer le suivi</kbd></li>
+        </ol>
+        <div class="voir"><b>Ce que le jury doit voir</b>L'écran affiche <strong>« 4 événements cliniques, intacts »</strong>. « Transférer ne déplace aucune donnée médicale : cela clôt un lien et en ouvre un autre. Ndiaganiao devra désormais demander l'autorisation de la patiente. » <em>Rechargez la base après cette démonstration.</em></div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="num">14</div>
+      <div class="corps">
+        <h3>L'accouchement et l'enfant<span class="ref">F-11 · fiche patiente</span></h3>
+        <p style="font-size:15.5px;color:var(--ink-2)"><strong>Répond à :</strong> « vous dites maternel <em>et infantile</em> — montrez l'enfant. »</p>
+        <ol class="pas">
+          <li>Fiche d'Aïcha, <kbd>Accouchement</kbd> — prénom, sexe, date, poids</li>
+          <li>Un bloc « Enfants » apparaît sur la fiche</li>
+        </ol>
+        <div class="voir"><b>Ce qu'il faut dire</b>« L'enfant n'est pas une annexe du dossier de sa mère : il a <strong>son propre code patient</strong>, sa propre portabilité, son propre QR, sa propre fiche d'urgence. Le modèle n'a aucun cas particulier pour lui. »</div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="num">15</div>
+      <div class="corps">
+        <h3>Le calendrier vaccinal<span class="ref">F-12 · bloc Enfants</span></h3>
+        <ol class="pas">
+          <li>Sur la ligne de l'enfant, <kbd>Vaccinations</kbd></li>
+          <li>Enregistrez une dose : le statut bascule</li>
+          <li><kbd>Envoyer un rappel à la mère</kbd></li>
+        </ol>
+        <div class="voir"><b>Assumez le bandeau orange</b>Il dit que le calendrier est provisoire. C'est un atout : « le calendrier n'est jamais dans le code, c'est une table de règles. Nous le calerons sur le PEV en vigueur avec le Ministère — et nous préférons ne rien affirmer plutôt qu'un calendrier deviné. »</div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="num">16</div>
+      <div class="corps">
+        <h3>La connexion et les comptes<span class="ref">F-01, F-19 · barre du haut</span></h3>
+        <p style="font-size:15.5px;color:var(--ink-2)"><strong>Répond à :</strong> « il n'y a pas d'authentification ? »</p>
+        <ol class="pas">
+          <li><kbd>Se connecter</kbd> — <code>RES-001</code> / <code>1234</code></li>
+          <li>Les sélecteurs se verrouillent. Un bouton <kbd>Comptes</kbd> apparaît</li>
+          <li>Ouvrez-le, créez un compte, désactivez-le</li>
+        </ol>
+        <div class="voir"><b>Le point technique</b>« Le jeton fait autorité côté serveur : une sage-femme connectée à Ndiaganiao ne peut pas agir au nom de Mbour, même en modifiant sa requête. Et le contrôle du rôle est sur le serveur, pas dans l'interface — masquer un bouton n'est pas une autorisation. » <em>Déconnectez-vous avant de reprendre le fil.</em></div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="num">17</div>
+      <div class="corps">
+        <h3>Confirmer un rendez-vous par USSD<span class="ref">F-26 · combiné</span></h3>
+        <ol class="pas">
+          <li><code>*384#</code>, <kbd>1</kbd> pour Aïcha, puis <kbd>1</kbd></li>
+          <li>L'écran reste ouvert : <kbd>1</kbd> pour confirmer, touche verte</li>
+        </ol>
+        <div class="voir"><b>Ce qu'il faut dire</b>« La patiente ne fait pas que consulter : elle répond. Depuis un téléphone à touches, sans Internet. »</div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="num">18</div>
+      <div class="corps">
+        <h3>« Qui a vu mon dossier »<span class="ref">F-29 · combiné</span></h3>
+        <p style="font-size:15.5px;color:var(--ink-2)"><strong>Répond à :</strong> « la patiente contrôle vraiment ? »</p>
+        <ol class="pas">
+          <li><code>*384#</code>, <kbd>1</kbd> pour Aïcha, puis <kbd>5</kbd></li>
+        </ol>
+        <div class="voir"><b>Ce qu'il faut dire</b>« Elle voit qui a consulté son dossier, depuis son téléphone à touches. Le contrôle par la patiente n'est pas une promesse écrite dans un document — c'est un écran qu'elle peut ouvrir. »</div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="num">19</div>
+      <div class="corps">
+        <h3>Le wolof<span class="ref">F-30 · combiné</span></h3>
+        <ol class="pas">
+          <li><code>*384#</code>, <kbd>1</kbd>, puis <kbd>6</kbd>, puis <kbd>2</kbd></li>
+          <li>Recomposez <code>*384#</code> : tous les écrans ont basculé</li>
+        </ol>
+        <div class="voir"><b>Assumez la mention « provisoire »</b>« Toutes les chaînes passent par un catalogue de traduction, jamais écrites en dur. Le wolof est en place mais marqué non validé : le cahier des charges interdit une traduction automatique, elle sera relue par un locuteur. » Ajoutez le détail qui montre le sérieux : <em>« et il devra être translittéré, parce que le ñ ne passe pas sur un canal USSD. »</em></div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="num">20</div>
+      <div class="corps">
+        <h3>Le dossier provisoire<span class="ref">F-14, F-15 · accès d'urgence</span></h3>
+        <p style="font-size:15.5px;color:var(--ink-2)"><strong>Répond à :</strong> « et si vous ne la retrouvez pas du tout ? »</p>
+        <ol class="pas">
+          <li><kbd>⚠ Accès d'urgence</kbd>, cherchez un numéro inexistant</li>
+          <li><kbd>Ouvrir un dossier provisoire</kbd></li>
+        </ol>
+        <div class="voir"><b>Ce qu'il faut dire</b>« Aucun soin n'est jamais bloqué par un échec d'identification. L'équipe soigne et enregistre dans un dossier <code>URG-</code>, et le rattachement au vrai dossier se fait plus tard, quand la famille apporte le carnet. Les actes ne sont pas recopiés : ils sont rattachés, en citant leur origine. »</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ======================= EN CAS DE PÉPIN ======================= -->
+<section class="bloc">
+  <div class="tete">
+    <div class="eyebrow">Sur scène</div>
+    <h2>Si quelque chose cloche</h2>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Symptôme</th><th>Cause</th><th>Geste</th></tr></thead>
+      <tbody>
+        <tr><td>« Le serveur ne répond pas »</td><td>L'API s'est arrêtée</td><td>Relancez <code>npm run dev</code>. Le message est en français, exprès.</td></tr>
+        <tr><td>Le SMS n'arrive pas sur le combiné</td><td>Le sélecteur de numéro n'est pas sur celui d'Aïcha</td><td>Rechargez la page : il y revient tout seul.</td></tr>
+        <tr><td>Le panneau téléphone a disparu</td><td>Il a été replié</td><td>Le rail vertical à droite le ramène en un clic.</td></tr>
+        <tr><td>L'onglet A affiche CS Mbour</td><td>Mauvaise adresse ouverte</td><td>Réouvrez avec <code>?structure=CS-NDIA</code>.</td></tr>
+        <tr><td>Les données sont incohérentes</td><td>Une démonstration précédente les a modifiées</td><td><code>npm run db:reset</code> — cinq secondes, sans arrêter le serveur.</td></tr>
+        <tr><td>Rien ne démarre</td><td>Base locale corrompue</td><td>Elle se reconstruit seule au démarrage. Puis <code>npm run db:reset</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <div class="label">Ce que la répétition a confirmé</div>
+    <p>Le parcours complet a été rejoué dans le navigateur, écran par écran. Tout ce que ce guide promet a été vu&nbsp;: la consultation de Mbour remontée à Ndiaganiao avec son liseré violet, la fiche d'urgence réduite à un seul bouton, la file hors ligne vidée seule, la recherche par téléphone qui accepte les espaces, le carnet falsifié détecté, l'export DHIS2 marqué non validé, et le journal d'accès portant la trace complète du passage.</p>
+    <p>Deux réserves honnêtes&nbsp;: le calendrier vaccinal reste provisoire et le wolof non validé — les deux le disent eux-mêmes à l'écran.</p>
+  </div>
+
+  <div class="callout crit">
+    <div class="label">La règle qui sauve une démonstration</div>
+    <p>Rechargez le jeu de données <strong>avant chaque passage</strong>, sans exception. Les transferts, accouchements, fusions et vaccinations modifient l'état — et une répétition qui part d'un état sale ne prouve rien sur celle du jour J.</p>
+  </div>
+
+  <div class="callout">
+    <div class="label">Trois réponses à préparer par cœur</div>
+    <ul class="list">
+      <li><strong>« Où sont hébergées les données ? »</strong> — Prototype sur hébergement de développement, données fictives. Production au Sénégal, la CDP encadre les données de santé. Le déménagement est une configuration, pas une refonte : PostgreSQL standard uniquement.</li>
+      <li><strong>« L'USSD est-il réel ? »</strong> — Le simulateur remplace l'opérateur, pas le système. L'API appelée ici est exactement celle qu'appellera la passerelle.</li>
+      <li><strong>« Qui possède le dossier ? »</strong> — La patiente contrôle l'accès. Les structures disposent d'un droit d'accès encadré et tracé. <em>Évitez « le dossier appartient à la patiente » : cela demanderait une base réglementaire précise.</em></li>
+    </ul>
+  </div>
+</section>
+
+</div>
